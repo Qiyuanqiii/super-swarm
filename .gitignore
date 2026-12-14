@@ -1,0 +1,12 @@
+.check/
+dist/
+node_modules/
+.env
+.env.*
+.DS_Store
+Thumbs.db
+*.sqlite*
+*.log
+*.jsonl
+*.zip
+__pycache__/

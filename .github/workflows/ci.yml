@@ -22,13 +22,34 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - name: Test the prebuilt plugin
+          cache-dependency-path: |
+            codex/package-lock.json
+            qoder/package-lock.json
+      - name: Test Codex
+        working-directory: codex
+        run: npm test
+      - name: Test Qoder collaboration
+        working-directory: qoder
         run: npm test
       - name: Install dev dependencies
-        run: npm ci --ignore-scripts
+        run: |
+          npm ci --prefix codex --ignore-scripts
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm ci --prefix qoder --ignore-scripts
       - name: Rebuild icons and portraits
-        run: npm run art
+        working-directory: codex
+        run: |
+          npm run art
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git diff --exit-code -- plugins/swarm
       - name: Install Chromium
+        working-directory: codex
         run: npx --no-install playwright install chromium
-      - name: Check the desktop and mobile board
+      - name: Check Codex on desktop and mobile
+        working-directory: codex
         run: npm run test:ui
+      - name: Check the Qoder MCP app and browser board
+        working-directory: qoder
+        run: npm run test:ui
+      - name: Package both plugins from the checked-out commit
+        run: python .github/package.py

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "swarm": {
+      "command": "node",
+      "args": ["--disable-warning=ExperimentalWarning", "${QODER_PLUGIN_ROOT}/server.mjs"]
+    }
+  }
+}

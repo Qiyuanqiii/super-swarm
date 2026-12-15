@@ -8,7 +8,7 @@
       "name": "swarm",
       "source": {
         "source": "local",
-        "path": "./plugins/swarm"
+        "path": "./codex/plugins/swarm"
       },
       "policy": {
         "installation": "AVAILABLE",

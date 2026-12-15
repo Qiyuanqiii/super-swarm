@@ -1,0 +1,14 @@
+{
+  "name": "qoder-swarm",
+  "version": "2.1.0",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "test": "node tests/collaboration.cjs",
+    "test:ui": "node tests/ui.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}

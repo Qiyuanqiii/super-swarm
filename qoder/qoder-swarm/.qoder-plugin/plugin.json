@@ -1,0 +1,12 @@
+{
+  "name": "qoder-swarm",
+  "displayName": "Qoder Swarm",
+  "version": "2.1.0",
+  "description": "用 Qoder 子智能体分工，共享任务和证据，在看板上跟进进度与独立复核。",
+  "descriptionZh": "用 Qoder 子智能体分工，共享任务和证据，在看板上跟进进度与独立复核。",
+  "author": { "name": "Qiyuanqiii" },
+  "keywords": ["swarm", "multi-agent", "协作", "蜂群"],
+  "logo": "./assets/logo.png",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}

@@ -64,7 +64,7 @@ if ($ours.Count) {
     $installed = @($info | Where-Object {$_.pluginId -eq $tag}).Count -gt 0
 }
 # An open Windows server holds its working directory, but a CLI update clears
-# files from *all* prior versions. Keep only what these servers read on demand.
+# files from *all* prior versions. Preserve assets still used by open clients.
 function Assert-SwarmCachePath {
     param([string]$Path)
     for ($d=$Path; $d -ne $root.TrimEnd('\'); $d=Split-Path -Parent $d) {
@@ -79,7 +79,8 @@ if ($installed -and !$Uninstall -and (Test-Path -LiteralPath $cache -PathType Co
     Assert-SwarmCachePath $cache
     foreach ($dir in Get-ChildItem -LiteralPath $cache -Directory) {
         if ($dir.Name -eq $version -or $dir.Name -notmatch '^\d+\.\d+\.\d+$') { continue }
-        $assets = @('ui\index.html','ui\ui.js','ui\style.css','skills\swarm\assets\swarm.png','skills\swarm\assets\logo.png')
+        $assets = @('ui\index.html','ui\ui.js','ui\style.css',
+            'skills\swarm\assets\swarm.png','skills\swarm\assets\logo.png','skills\swarm\assets\composer.png')
         if ($dir.Name -ne '1.0.1') { $assets += 'members\member\SKILL.md' }
         $saved = @{}
         foreach ($asset in $assets) {

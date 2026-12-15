@@ -1,6 +1,6 @@
 {
   "name": "swarm",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "description": "按任务组建 Codex 团队，分配工作、共享发现、分批复核。",
   "author": {
     "name": "Qiyuanqiii"

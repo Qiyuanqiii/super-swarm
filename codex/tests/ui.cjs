@@ -2,9 +2,27 @@
 const path = require('node:path')
 const fs = require('node:fs')
 const {chromium} = require('playwright')
+const sharp = require('sharp')
 const assert = require('node:assert/strict')
 
+// The composer and details page put the same mascot on different host surfaces.
+async function checkMascot() {
+  const plugin = path.join(__dirname, '../plugins/swarm')
+  const icons = require(path.join(plugin, '.codex-plugin/plugin.json')).interface
+  for (const name of ['composerIcon', 'logo']) {
+    const image = sharp(path.join(plugin, icons[name]))
+    const {width, height, hasAlpha} = await image.metadata()
+    assert.ok(hasAlpha, name + ' must have an alpha channel')
+    const alpha = await image.extractChannel('alpha').raw().toBuffer()
+    for (const corner of [0, width-1, width*(height-1), width*height-1]) {
+      assert.equal(alpha[corner], 0, name + ' must have transparent corners')
+    }
+    assert.ok(alpha.includes(255), name + ' must have visible artwork')
+  }
+}
+
 ;(async () => {
+  await checkMascot()
   const {Store} = await import('../plugins/swarm/lib/store.mjs')
   const {Swarm} = await import('../plugins/swarm/lib/swarm.mjs')
   const {Dashboard} = await import('../plugins/swarm/lib/dashboard.mjs')

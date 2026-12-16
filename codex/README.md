@@ -29,7 +29,7 @@ Swarm 把这些交接记录在项目的本地看板里。你可以点进任一�
 
 1. 解压 [Windows 安装包](https://github.com/Qiyuanqiii/codex-swarm/releases/latest/download/codex-swarm-windows.zip)，在包含 `install.ps1` 的目录打开 PowerShell。也可以在克隆的仓库根目录操作。
 2. 执行 `.\install.ps1`。插件已包含运行所需的文件，无需安装 npm 依赖或另配 API 密钥。
-3. 打开一个新的 Codex 会话，输入 `/swarm`，在菜单里选中 **Swarm**，再补上任务。也可以直接输入下面这句。
+3. 重新打开 Codex 桌面端，在空输入框键入 `/swarm`，选中 **`prompts:swarm`**，再补上任务。当前窗口也可以输入 `@Swarm` 选择技能，或直接发送下面这句。
 
 ```text
 请用 Swarm 协作，只读检查当前项目。让一名成员从 README 整理启动步骤，
@@ -37,7 +37,7 @@ Swarm 把这些交接记录在项目的本地看板里。你可以点进任一�
 列出不一致之处和文件位置，打开看板。
 ```
 
-首次使用建议选一个熟悉的小项目。输入 `/swarm board` 打开只读看板，或用 `/swarm status` 查看下一步。单独选中 `/swarm` 时，如果没有明确任务，Swarm 会等待下一条请求。
+选中命令后输入 `board` 打开只读看板，或输入 `status` 查看下一步。单独发送命令时，如果没有明确任务，Swarm 会等待下一条请求。
 
 ## 协作如何进行
 
@@ -55,15 +55,15 @@ Swarm 把这些交接记录在项目的本地看板里。你可以点进任一�
 
 | 在 Codex 中输入 | 用途 |
 | --- | --- |
-| `/swarm board` | 打开当前看板，按成员、任务或文件搜索 |
-| `/swarm status` 或 `/swarm brief` | 查看进度、阻塞项和下一步 |
-| `/swarm tasks` · `/swarm inbox` | 查看任务池或本人的未读消息 |
-| `/swarm knowledge 退款` | 检索已有发现，替换关键词即可 |
-| `/swarm review` | 请求独立复核 |
-| `/swarm pause` · `/swarm resume` | 暂停或继续协作。跨会话恢复时提供原工作目录和运行编号 |
-| `/swarm stop` | 要求主控停止相关原生线程并关闭本轮任务 |
+| `$swarm board` | 打开当前看板，按成员、任务或文件搜索 |
+| `$swarm status` 或 `$swarm brief` | 查看进度、阻塞项和下一步 |
+| `$swarm tasks` · `$swarm inbox` | 查看任务池或本人的未读消息 |
+| `$swarm knowledge 退款` | 检索已有发现，替换关键词即可 |
+| `$swarm review` | 请求独立复核 |
+| `$swarm pause` · `$swarm resume` | 暂停或继续协作。跨会话恢复时提供原工作目录和运行编号 |
+| `$swarm stop` | 要求主控停止相关原生线程并关闭本轮任务 |
 
-这些指令发在 Codex 对话中。若客户端把斜杠内容当作普通文本，可显式输入 `$swarm` 加任务，或使用自然语言。每个原生线程都会消耗当前模型额度。
+桌面端选中 `prompts:swarm` 后，输入框会变成 `/prompts:swarm`。直接追加表中的子命令即可。安装器会保留同名个人提示词。如果没有该菜单项，可直接发送 `$swarm board` 等指令。每个原生线程都会消耗当前模型额度。
 
 ## 安装管理与本地数据
 

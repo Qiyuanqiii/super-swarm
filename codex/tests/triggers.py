@@ -6,6 +6,10 @@ from host import ROOT, Client, json, os, Path
 base = ROOT/".check"
 if not Path(os.environ["CODEX_HOME"]).resolve().is_relative_to(base.resolve()):
     raise SystemExit("Requires an isolated installation inside .check")
+prompt = Path(os.environ["CODEX_HOME"]) / "prompts" / "swarm.md"
+assert prompt.read_bytes() == (ROOT / "plugins/swarm/prompts/swarm.md").read_bytes()
+prefix, header, body = prompt.read_text(encoding="utf-8").split("---\n", 2)
+assert not prefix and header.startswith("description: ") and body.strip() == "$swarm"
 results = []
 requests_seen = threading.Event()
 
@@ -53,6 +57,10 @@ with ThreadingHTTPServer(("127.0.0.1",0), Handler) as server:
             ("typed","/swarm 分别核对 A 和 B"),
             ("implicit","请用 Swarm 蜂群协作分别核对 A 和 B"),
             ("explicit","$swarm 分别核对 A 和 B"),
+            # Desktop appends the text following /prompts:swarm on a new line.
+            ("desktop",body.strip()),
+            ("desktop",body.strip()+"\nboard"),
+            ("desktop",body.strip()+"\n分别核对 A 和 B"),
             ("ordinary","解释一个词")
         ]:
             requests_seen.clear()
@@ -66,7 +74,7 @@ with ThreadingHTTPServer(("127.0.0.1",0), Handler) as server:
             seen=results[-1]
             print(mode,seen,flush=True)
             assert seen["available"] and seen["sw_tools"] and seen["route"] and seen["shortcut"]
-            if mode in ["picker","explicit"]: assert seen["workflow"] and seen["dispatch"]
+            if mode in ["picker","explicit","desktop"]: assert seen["workflow"] and seen["dispatch"]
             if mode=="ordinary":assert not seen["workflow"] and not seen["dispatch"]
             if mode=="typed":assert seen["mentions_slash"]
             if mode=="implicit":assert seen["mentions_chinese"]

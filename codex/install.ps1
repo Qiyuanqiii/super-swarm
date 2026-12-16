@@ -42,7 +42,7 @@ if ($ours.Count -and ($ours[0].root -ne $market)) { throw 'The swarm-local marke
 if (!$Uninstall) {
     & node --disable-warning=ExperimentalWarning -e "const v=+process.versions.node.split('.')[0]; if (v<24) process.exit(1); require('node:sqlite')"
     if ($LASTEXITCODE -ne 0) { throw 'Install Node.js 24+ with node:sqlite before installing Swarm.' }
-    foreach ($file in @('server.mjs','bridge.mjs','.mcp.json','.codex-plugin\plugin.json','skills\swarm\SKILL.md','members\member\SKILL.md',
+    foreach ($file in @('server.mjs','bridge.mjs','.mcp.json','.codex-plugin\plugin.json','skills\swarm\SKILL.md','members\member\SKILL.md','prompts\swarm.md',
         'lib\dashboard.mjs','lib\dispatch.mjs','lib\planning.mjs','lib\signals.mjs','lib\store.mjs','lib\swarm.mjs','lib\tasks.mjs',
         'lib\tools.mjs','lib\validation.mjs','ui\index.html','ui\ui.js','ui\style.css',
         'skills\swarm\assets\swarm.png','skills\swarm\assets\composer.png','skills\swarm\assets\logo.png')) {
@@ -104,7 +104,35 @@ foreach ($target in $targets) {
     }
 }
 Write-Host "Backup: $backup"
+# Desktop searches prompts separately from skills. Only replace an unchanged
+# prompt installed by us. The previous entry and its receipt are now in $backup.
+function Update-SwarmPrompt {
+    $dir = Join-Path $root 'prompts'
+    $path = Join-Path $dir 'swarm.md'
+    $receipt = '.swarm-prompt.sha256'
+    $previous = Join-Path $backup "swarm\$receipt"
+    foreach ($item in @($dir, $path)) {
+        if ((Test-Path -LiteralPath $item) -and ((Get-Item -LiteralPath $item -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            Write-Warning "Skipping linked prompt path: $item"
+            return
+        }
+    }
+    if (Test-Path -LiteralPath $path) {
+        if (!(Test-Path -LiteralPath $path -PathType Leaf) -or !(Test-Path -LiteralPath $previous -PathType Leaf) -or
+            (Get-FileHash -LiteralPath $path).Hash -ne (Get-Content -LiteralPath $previous -Raw).Trim()) {
+            Write-Warning "Keeping existing $path. Use the Swarm skill with @Swarm."
+            return
+        }
+        Move-Item -LiteralPath $path -Destination $backup
+    }
+    if ($Uninstall) { return }
+    $template = Join-Path $source 'prompts\swarm.md'
+    New-Item -ItemType Directory -Path $dir -Force | Out-Null
+    [IO.File]::Copy($template, $path, $false)
+    Set-Content -LiteralPath (Join-Path $entry $receipt) -Encoding ascii -Value (Get-FileHash -LiteralPath $template).Hash
+}
 if ($Uninstall) {
+    Update-SwarmPrompt
     Write-Host 'Uninstalled Swarm. The local board history was preserved.'
     return
 }
@@ -132,4 +160,5 @@ Copy-Item -LiteralPath (Join-Path $source 'skills\swarm') -Destination $entry -R
 Set-Content -LiteralPath (Join-Path $entry $marker) -Encoding ascii -Value $tag
 $registered = ((Invoke-SwarmCodex -Arguments @('plugin','list','--marketplace','swarm-local','--json')) -join [Environment]::NewLine | ConvertFrom-Json).installed
 if (!($registered | Where-Object {$_.pluginId -eq $tag -and $_.enabled -and $_.version -eq $version})) { throw 'The requested Swarm version was not enabled.' }
+Update-SwarmPrompt
 Write-Host "Installed $tag $($added.version). Entry skill: $entry"

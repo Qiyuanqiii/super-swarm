@@ -31,7 +31,7 @@ You need **Windows**, PowerShell 5.1 or later, Node.js 24 or later, and a Codex 
 
 1. Extract the [Windows package](https://github.com/Qiyuanqiii/codex-swarm/releases/latest/download/codex-swarm-windows.zip) and open PowerShell in the folder containing `install.ps1`. You can also use the root of a cloned repository.
 2. Run `.\install.ps1`. The package includes the built assets. There is no runtime npm install or separate model API key.
-3. Start a new Codex conversation. Type `/swarm`, choose **Swarm** from the menu, then add a task. Or send a request like this one.
+3. Reopen the Codex desktop app. Type `/swarm` in an empty composer, choose **`prompts:swarm`**, then add a task. You can also select `@Swarm` in an open window or send the request below.
 
 ```text
 Use $swarm to check this repository without editing it. Have one agent read
@@ -40,7 +40,7 @@ variables. Compare their findings, ask a fresh reviewer to check the files,
 then list discrepancies with file locations. Open the board.
 ```
 
-Try a small, familiar project first. Use `/swarm board` to open the read-only dashboard or `/swarm status` for a quick update. Selecting the skill with no task in context waits for your next request.
+After selecting the command, add `board` to open the read-only dashboard or `status` for a quick update. When there is no task in context, sending the command alone waits for your next request.
 
 ## How work moves through the team
 
@@ -58,15 +58,15 @@ Try a small, familiar project first. Use `/swarm board` to open the read-only da
 
 | Send in Codex | Purpose |
 | --- | --- |
-| `/swarm board` | Open the board and search by member, task or file |
-| `/swarm status` or `/swarm brief` | See progress, blockers and the next step |
-| `/swarm tasks` · `/swarm inbox` | Inspect tasks or your unread messages |
-| `/swarm knowledge refunds` | Search the team’s findings by keyword |
-| `/swarm review` | Ask for independent review |
-| `/swarm pause` · `/swarm resume` | Pause or continue. For cross-chat recovery, include the original workspace and run ID |
-| `/swarm stop` | Ask the coordinator to stop the native threads and close the run |
+| `$swarm board` | Open the board and search by member, task or file |
+| `$swarm status` or `$swarm brief` | See progress, blockers and the next step |
+| `$swarm tasks` · `$swarm inbox` | Inspect tasks or your unread messages |
+| `$swarm knowledge refunds` | Search the team’s findings by keyword |
+| `$swarm review` | Ask for independent review |
+| `$swarm pause` · `$swarm resume` | Pause or continue. For cross-chat recovery, include the original workspace and run ID |
+| `$swarm stop` | Ask the coordinator to stop the native threads and close the run |
 
-If your client sends a slash command as plain text, select the skill in the picker or use `$swarm` with your request. Each native agent consumes model usage on your current account.
+Selecting `prompts:swarm` inserts `/prompts:swarm`. Append the subcommand from the table. The installer preserves personal prompts with the same name. If the menu item is unavailable, send the skill directly, for example `$swarm board`. Each native agent consumes model usage on your current account.
 
 ## Installation and data
 

@@ -6,7 +6,7 @@ Swarm runs as a local Codex plugin. The runtime uses the Node.js standard librar
 
 | Location | Responsibility |
 | --- | --- |
-| [install.ps1](install.ps1) · [marketplace](.agents/plugins/marketplace.json) | Register the plugin and expose the short `/swarm` skill in the active Codex home |
+| [install.ps1](install.ps1) · [marketplace](.agents/plugins/marketplace.json) | Register the plugin, the `$swarm` skill and the [desktop prompt](plugins/swarm/prompts/swarm.md) |
 | [Coordinator](plugins/swarm/skills/swarm/SKILL.md) · [member](plugins/swarm/members/member/SKILL.md) | Instructions for delegation, peer delivery, review and acceptance |
 | [server.mjs](plugins/swarm/server.mjs) · [tools.mjs](plugins/swarm/lib/tools.mjs) | MCP entry point and schemas for `start`, `assign`, `task`, `work`, `post`, `board` and `control` |
 | [swarm.mjs](plugins/swarm/lib/swarm.mjs) · [tasks.mjs](plugins/swarm/lib/tasks.mjs) | Membership, claims, dependencies, revisions and review |
@@ -30,7 +30,7 @@ To use an existing Chromium-based browser, set `TEST_BROWSER` to its executable 
 
 ### Installed client
 
-The installer copies the plugin to `$CODEX_HOME/local-marketplaces/swarm-local` and its short entry to `$CODEX_HOME/skills/swarm`. With Python 3.10+ and a compatible Codex CLI, run `python -B -X utf8 tests/client.py` to check the active installation, its icons, skills and tool list.
+The installer copies the plugin to `$CODEX_HOME/local-marketplaces/swarm-local` and the entry skill to `$CODEX_HOME/skills/swarm`. It installs `$CODEX_HOME/prompts/swarm.md` for desktop slash search and tracks its checksum to preserve user edits on upgrade and removal. With Python 3.10+ and a compatible Codex CLI, run `python -B -X utf8 tests/client.py` to check the active installation, its icons, skills and tool list.
 
 For write tests, use **a separate PowerShell window** so the temporary Codex home is limited to that shell.
 

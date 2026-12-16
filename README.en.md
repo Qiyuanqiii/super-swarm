@@ -13,14 +13,14 @@
 
 | Client | Download | Installation | Open the board |
 | --- | --- | --- | --- |
-| [Codex](codex/README.en.md) | [Windows ZIP](https://github.com/Qiyuanqiii/codex-swarm/releases/latest/download/codex-swarm-windows.zip) | Extract the ZIP and run `.\install.ps1` in PowerShell | `/swarm board` |
+| [Codex](codex/README.en.md) | [Windows ZIP](https://github.com/Qiyuanqiii/codex-swarm/releases/latest/download/codex-swarm-windows.zip) | Extract the ZIP and run `.\install.ps1` in PowerShell | `$swarm board` |
 | [Qoder Desktop](qoder/README.en.md) | [Plugin ZIP](https://github.com/Qiyuanqiii/codex-swarm/releases/latest/download/qoder-swarm.zip) | Under Extensions → Plugins → Add plugin → Import plugin, select the ZIP | More → Qoder Swarm |
 
 Both plugins require **Node.js 24+** and a client with native subagents. Install the one for your client. Each keeps its own local history and uses the client's model allowance. The board is currently in Chinese.
 
 ## Try it
 
-Select `/swarm` in a new conversation in a code repository and give the team a task.
+In the Codex desktop app, type `/swarm` and choose `prompts:swarm`. In Qoder, select `/swarm`. Give the team a task in a code repository.
 
 > Check the setup instructions without changing files. Have one member list the README steps and another identify dependencies in the build scripts. Ask a reviewer to read the source files independently and report discrepancies with line numbers.
 

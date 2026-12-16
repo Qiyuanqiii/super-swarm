@@ -13,14 +13,14 @@
 
 | 客户端 | 下载 | 安装 | 查看进度 |
 | --- | --- | --- | --- |
-| [Codex](codex/) | [Windows ZIP](https://github.com/Qiyuanqiii/codex-swarm/releases/latest/download/codex-swarm-windows.zip) | 解压后在 PowerShell 运行 `.\install.ps1` | `/swarm board` |
+| [Codex](codex/) | [Windows ZIP](https://github.com/Qiyuanqiii/codex-swarm/releases/latest/download/codex-swarm-windows.zip) | 解压后在 PowerShell 运行 `.\install.ps1` | `$swarm board` |
 | [Qoder 桌面版](qoder/) | [插件 ZIP](https://github.com/Qiyuanqiii/codex-swarm/releases/latest/download/qoder-swarm.zip) | 在「扩展 → 插件 → 添加插件 → 导入插件」选择 ZIP | 「更多 → Qoder Swarm」 |
 
 两版都需要 **Node.js 24+** 和支持子智能体的客户端。按需安装其中一个即可。两端各自保存任务和消息，使用当前客户端的模型额度。
 
 ## 试一次协作
 
-在新会话中选择 `/swarm`，然后输入任务。例如，在代码仓库中试试下面这句。
+在 Codex 桌面端输入 `/swarm`，选中 `prompts:swarm`。在 Qoder 中选择 `/swarm`。然后输入任务，例如在代码仓库中试试下面这句。
 
 > 只读核对项目的启动说明。请一位成员整理 README 的安装步骤，另一位从构建脚本找出实际依赖。让复核员直接查原文件，列出不一致的地方并标明行号。
 

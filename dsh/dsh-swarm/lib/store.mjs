@@ -52,10 +52,13 @@ export class Store {
   }
 
   find(root, activeOnly = false) {
-    const sql = activeOnly
-      ? "SELECT doc FROM boards WHERE root=? AND state IN ('running','paused') ORDER BY updated DESC"
-      : "SELECT doc FROM boards WHERE root=? ORDER BY updated DESC LIMIT 30"
-    return this.db.prepare(sql).all(key(root)).map(row => JSON.parse(row.doc))
+    // Every open board still reserves its files. Only bound the closed history.
+    const dir = key(root)
+    const rows = this.db.prepare(`SELECT doc FROM boards WHERE root=? AND state IN ('running','paused')
+      ORDER BY updated DESC, rowid DESC`).all(dir)
+    if (!activeOnly) rows.push(...this.db.prepare(`SELECT doc FROM boards WHERE root=? AND state IN ('finished','stopped')
+      ORDER BY updated DESC, rowid DESC LIMIT 30`).all(dir))
+    return rows.map(row => JSON.parse(row.doc))
   }
 
   // Apply membership checks before the limit so other sessions can't crowd out this one.
@@ -64,9 +67,11 @@ export class Store {
       (json_extract(doc,'$.owner') = ? OR EXISTS (
         SELECT 1 FROM json_each(doc,'$.members') AS m
         WHERE json_extract(m.value,'$.thread') = ? AND json_extract(m.value,'$.state') != 'retired'
-      )) ORDER BY state IN ('running','paused') DESC, updated DESC LIMIT 30`
+      ))`
     const params = root ? [key(root),actor,actor] : [actor,actor]
-    return this.db.prepare(sql).all(...params).map(row => JSON.parse(row.doc))
+    const rows = this.db.prepare(sql + " AND state IN ('running','paused') ORDER BY updated DESC, rowid DESC").all(...params)
+    rows.push(...this.db.prepare(sql + " AND state IN ('finished','stopped') ORDER BY updated DESC, rowid DESC LIMIT 30").all(...params))
+    return rows.map(row => JSON.parse(row.doc))
   }
 
   save(board, entries) {

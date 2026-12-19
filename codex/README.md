@@ -30,15 +30,15 @@ Swarm 把这些交接记录在项目的本地看板里。你可以点进任一�
 
 1. 解压 [Windows 安装包](https://github.com/Qiyuanqiii/super-swarm/releases/latest/download/codex-swarm-windows.zip)，在包含 `install.ps1` 的目录打开 PowerShell。也可以在克隆的仓库根目录操作。
 2. 执行 `.\install.ps1`。插件已包含运行所需的文件，无需安装 npm 依赖或另配 API 密钥。
-3. 重新打开 Codex 桌面端，在空输入框键入 `/swarm`，选中 **`prompts:swarm`**，再补上任务。当前窗口也可以输入 `@Swarm` 选择技能，或直接发送下面这句。
+3. 重新打开 Codex，发送 `$swarm` 加任务，也可以用 `@Swarm` 选择技能。用 v2.2.0 安装包时，还可在空输入框键入 `/swarm`，选中 `prompts:swarm` 再补上任务。下面是一条可直接发送的请求。
 
 ```text
-请用 Swarm 协作，只读检查当前项目。让一名成员从 README 整理启动步骤，
+请用 $swarm 协作，只读检查当前项目。让一名成员从 README 整理启动步骤，
 另一名成员从源码核对实际入口和环境变量。交叉核对后，交给独立复核员检查。
 列出不一致之处和文件位置，打开看板。
 ```
 
-选中命令后输入 `board` 打开只读看板，或输入 `status` 查看下一步。单独发送命令时，如果没有明确任务，Swarm 会等待下一条请求。
+发送 `$swarm board` 打开只读看板，或用 `$swarm status` 查看下一步。单独发送 `$swarm` 时，如果没有明确任务，Swarm 会等待下一条请求。
 
 ## 协作如何进行
 
@@ -64,7 +64,7 @@ Swarm 把这些交接记录在项目的本地看板里。你可以点进任一�
 | `$swarm pause` · `$swarm resume` | 暂停或继续协作。跨会话恢复时提供原工作目录和运行编号 |
 | `$swarm stop` | 要求主控停止相关原生线程并关闭本轮任务 |
 
-桌面端选中 `prompts:swarm` 后，输入框会变成 `/prompts:swarm`。直接追加表中的子命令即可。安装器会保留同名个人提示词。如果没有该菜单项，可直接发送 `$swarm board` 等指令。每个原生线程都会消耗当前模型额度。
+桌面端选中 `prompts:swarm` 后会插入 `/prompts:swarm`，可追加表中的子命令。v2.1.2 发布包缺少这个提示词。安装器也会保留同名个人提示词。这两种情况都可以直接用 `$swarm`。每个原生线程都会消耗当前模型额度。
 
 ## 安装管理与本地数据
 

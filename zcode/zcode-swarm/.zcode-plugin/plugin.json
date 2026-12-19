@@ -1,6 +1,6 @@
 {
   "name": "super-swarm",
-  "version": "1.0.0",
+  "version": "2.2.0",
   "description": "Coordinate ZCode agents with a local Super Swarm board, revision tracking and independent review.",
   "author": {
     "name": "Qiyuanqiii"

@@ -1,4 +1,5 @@
 import {readFileSync} from 'node:fs'
+import manifest from '../.qoder-plugin/plugin.json' with {type:'json'}
 import {check} from './validation.mjs'
 
 const file = name => readFileSync(new URL('../'+name,import.meta.url))
@@ -18,7 +19,9 @@ export const appTools = [
 ]
 
 export function readApp() {
-  const script = ['ui/host.js','ui/ui.js'].map(name=>file(name).toString('utf8')).join('\n;\n').replaceAll('</script','<\\/script')
+  const info = JSON.stringify({name:manifest.name,version:manifest.version})
+  const script = ["'use strict'", 'const qoderAppInfo = '+info, file('ui/host.js'), file('ui/ui.js')]
+    .join('\n;\n').replaceAll('</script','<\\/script')
   const text = file('ui/index.html').toString('utf8')
     .replace('<link rel="icon" href="./swarm.png">','')
     .replace('<link rel="stylesheet" href="./style.css">',()=>'<style>'+file('ui/style.css')+'</style>')

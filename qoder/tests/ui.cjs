@@ -1,4 +1,4 @@
-const {connect,close,temp,root,out}=require('./client.cjs')
+const {connect,close,temp,manifest,out}=require('./client.cjs')
 const path=require('node:path'),assert=require('node:assert/strict')
 const {chromium}=require('playwright')
 let browser
@@ -15,13 +15,20 @@ let browser
  page.setDefaultTimeout(4700)
  page.on('pageerror',error=>{browserErrors.push(error.message);console.error(error.message)})
  page.on('request',r=>{if(!/^(data:|blob:|about:)/.test(r.url()) && !r.url().startsWith('http://127.0.0.1:'))browserErrors.push('unexpected network')})
- await page.exposeFunction('toHost',async({method,params})=>method==='ui/initialize'
-   ?{protocolVersion:'2026-01-26',hostCapabilities:{serverTools:{}},hostContext:{theme:'light'}}
-   :app.rpc(method,params))
- await page.setContent('<style>body{margin:0}iframe{border:0;width:100%;height:100vh}</style><iframe sandbox="allow-scripts"></iframe>')
+ // Navigate before assigning srcdoc so Chromium can isolate the sandboxed frame.
+ const host='http://127.0.0.1:8089/host'
+ await page.route(host,route=>route.fulfill({contentType:'text/html',body:'<!doctype html><style>body{margin:0}iframe{border:0;width:100%;height:100vh;display:block}</style><iframe sandbox="allow-scripts"></iframe>'}))
+ await page.goto(host)
+ let appInfo
+ await page.exposeFunction('toHost',async({method,params})=>{
+   if(method!=='ui/initialize') return app.rpc(method,params)
+   appInfo=params.appInfo
+   return {protocolVersion:'2026-01-26',hostCapabilities:{serverTools:{}},hostContext:{theme:'light'}}
+ })
  await page.evaluate(html=>{
    const frame=document.querySelector('iframe')
    window.onmessage=async event=>{
+     if(event.source!==frame.contentWindow) return
      const r=event.data
      if(!r.id || !r.method) return
      const result=await window.toHost(r)
@@ -31,6 +38,7 @@ let browser
  },resource.text)
  const frame=page.frameLocator('iframe')
  await frame.locator('.first-run').waitFor()
+ assert.deepEqual(appInfo,{name:manifest.name,version:manifest.version})
  await page.screenshot({path:path.join(out,'app-empty.png')})
  const make=title=>client.use('start',{title,workspace:temp,goal:'使用已知样例比对两份清单的行数。'},null,{})
  const run=await make('核对清单')

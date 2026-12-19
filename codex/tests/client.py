@@ -63,7 +63,9 @@ def exercise(c, main):
             role = assigned["you"]["name"]
             for i in range(6):
                 act(client,thread,"post",text=role+" observation "+str(i),to=["coordinator"])
-            act(client,thread,"work",action="submit",text="Counted",evidence=["Measured 2 entries in "+role])
+            task, = assigned["tasks"]
+            act(client,thread,"work",action="submit",task=task["id"],revision=task["revision"],
+                text="Counted",evidence=["Measured 2 entries in "+role])
         with ThreadPoolExecutor(2) as pool:
             jobs=[pool.submit(member,*inputs) for inputs in [(w1,a,invite_a),(w2,b,invite_b)]]
             for job in jobs: job.result()
@@ -74,7 +76,12 @@ def exercise(c, main):
         act(v,r,"board",view="feed",failure=True)
         act(v,r,"work",action="review",verdict="changes",round=packet["round"],text="Repeat B",fix=["labels"],evidence=["Recount requested"])
         act(c,main,"control",action="finish",text="done",failure=True)
-        act(w2,b,"work",action="submit",text="Recounted",evidence=["Rechecked labels"])
+        denied=act(w2,b,"work",action="submit",text="Late result",evidence=["Old labels"],failure=True)
+        assert "revision" in denied["error"]
+        task, = act(w2,b,"board",view="packet")["tasks"]
+        assert task["id"]=="labels" and task["revision"]==2
+        act(w2,b,"work",action="submit",task=task["id"],revision=task["revision"],
+            text="Recounted",evidence=["Rechecked labels"])
         act(v,r,"work",action="review",verdict="pass",round=packet["round"],text="done",evidence=["old"],failure=True)
         current=act(v,r,"board",view="packet")
         act(v,r,"work",action="review",verdict="pass",round=current["round"],text="Rechecked",evidence=["Matched 2 and 2"])

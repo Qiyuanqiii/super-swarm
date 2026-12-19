@@ -32,7 +32,7 @@ You need **Windows**, PowerShell 5.1 or later, Node.js 24 or later, and a Codex 
 
 1. Extract the [Windows package](https://github.com/Qiyuanqiii/super-swarm/releases/latest/download/codex-swarm-windows.zip) and open PowerShell in the folder containing `install.ps1`. You can also use the root of a cloned repository.
 2. Run `.\install.ps1`. The package includes the built assets. There is no runtime npm install or separate model API key.
-3. Reopen the Codex desktop app. Type `/swarm` in an empty composer, choose **`prompts:swarm`**, then add a task. You can also select `@Swarm` in an open window or send the request below.
+3. Reopen Codex. Send `$swarm` followed by a task or select `@Swarm`. With the v2.2.0 installer, you can also type `/swarm` in an empty composer and choose `prompts:swarm`. Try the request below.
 
 ```text
 Use $swarm to check this repository without editing it. Have one agent read
@@ -41,7 +41,7 @@ variables. Compare their findings, ask a fresh reviewer to check the files,
 then list discrepancies with file locations. Open the board.
 ```
 
-After selecting the command, add `board` to open the read-only dashboard or `status` for a quick update. When there is no task in context, sending the command alone waits for your next request.
+Send `$swarm board` to open the read-only dashboard or `$swarm status` for a quick update. When there is no task in context, sending `$swarm` alone waits for your next request.
 
 ## How work moves through the team
 
@@ -67,7 +67,7 @@ After selecting the command, add `board` to open the read-only dashboard or `sta
 | `$swarm pause` · `$swarm resume` | Pause or continue. For cross-chat recovery, include the original workspace and run ID |
 | `$swarm stop` | Ask the coordinator to stop the native threads and close the run |
 
-Selecting `prompts:swarm` inserts `/prompts:swarm`. Append the subcommand from the table. The installer preserves personal prompts with the same name. If the menu item is unavailable, send the skill directly, for example `$swarm board`. Each native agent consumes model usage on your current account.
+Selecting `prompts:swarm` inserts `/prompts:swarm`. Append a subcommand from the table. The v2.1.2 release ZIP lacks this prompt. The installer preserves any personal prompt with the same name. In either case, use `$swarm` directly. Each native agent consumes model usage on your current account.
 
 ## Installation and data
 

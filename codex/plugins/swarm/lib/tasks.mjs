@@ -240,15 +240,16 @@ export function claim(b, m, a, log) {
 }
 
 export function selectTask(b, sender, a) {
-  const unfinished = owned(b,sender).filter(t => !done(t))
-  check(a.task !== undefined || unfinished.length === 1,
-    unfinished.length > 1 ? 'Specify a task when several assignments are open' : 'No open assignment. Ask the coordinator to reopen it.')
-  const t = a.task === undefined ? unfinished[0] : getTask(b,a.task)
+  // Only projected 1.x boards may infer a worker's same-name assignment.
+  const projected = Number.isSafeInteger(b.legacySeq) && b.legacySeq === b.seq
+  const list = a.task === undefined && projected ? owned(b,sender) : []
+  const legacy = list.length === 1 && list[0].implicit && list[0].id === sender
+  check(a.task !== undefined || legacy, 'Stale or missing task. Specify a task and its current revision from your packet.')
+  const t = legacy ? list[0] : getTask(b,a.task)
   check(t.assignee === sender, 'Only the assigned owner can update this task')
   check(!done(t), 'Work already recorded. Ask the coordinator to reopen it.')
   check(!waitingFor(b,t).length, 'Waiting for dependencies')
-  const legacy = a.task === undefined && t.implicit
-  check(a.revision === t.revision || (a.revision === undefined && (legacy || t.revision === 1)),
+  check(a.revision === t.revision || (legacy && a.revision === undefined),
     'Stale or missing task revision. Fetch your current packet.')
   return t
 }

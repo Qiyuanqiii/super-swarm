@@ -44,17 +44,17 @@ const {chromium} = require('playwright')
   create('crosscheck','逐笔核对跨月退款及最终差额。',{needs:['totals','rules']})
   send('post',{kind:'reference',task:'rules',tags:['计费规则'],artifacts:['docs/refunds.md'],
     text:'对账说明中列出了付款日期和退款完成日期的取值。'})
-  send('work',{action:'submit',task:'export',text:'金额已统一为两位小数，退款单列。',
+  send('work',{action:'submit',task:'export',revision:1,text:'金额已统一为两位小数，退款单列。',
     evidence:['导出样本的金额列均保留两位小数'],artifacts:['fixtures/monthly.csv']},'frontend')
   join('verifier','独立比对原始记录、导出结果和窄屏截图。')
   review('export','pass','导出列与原始订单一致。','逐项比对 128 笔订单及退款列，金额精度一致。')
-  send('work',{action:'submit',task:'rules',text:'按订单的付款日期汇总。',evidence:['已核对本月支付记录']})
+  send('work',{action:'submit',task:'rules',revision:1,text:'按订单的付款日期汇总。',evidence:['已核对本月支付记录']})
   review('rules','changes','请补充上月付款、本月退款时的归属月份。','原说明仅覆盖了同月支付与退款。')
   const old=send('post',{kind:'lead',task:'totals',tags:['退款'],text:'有三笔记录可能是跨月退款。'},'tests')
   send('post',{kind:'hypothesis',task:'layout',tags:['窄屏'],text:'金额换行可能与日期列占用固定宽度有关。'},'design')
   send('post',{kind:'failure',task:'layout',tags:['窄屏','合计行'],text:'在 320 像素宽度下，合计行末尾的两位小数被截断。',
     evidence:['缩小到 320 像素时可复现，390 像素下显示完整。']},'design')
-  send('work',{action:'progress',task:'layout',text:'正在检查日期列换行后的对齐效果。'},'design')
+  send('work',{action:'progress',task:'layout',revision:1,text:'正在检查日期列换行后的对齐效果。'},'design')
   send('post',{kind:'decision',task:'rules',tags:['统计口径'],text:'订单按付款日期统计，退款按完成日期计入对应月份。'})
   const correction=send('post',{kind:'fact',task:'totals',supersedes:old.seq,
     tags:['退款','原始订单'],text:'已确认两笔跨月退款，另一笔是撤销记录。',

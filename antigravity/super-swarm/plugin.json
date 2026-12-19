@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "super-swarm",
   "displayName": "Super Swarm",
-  "version": "1.0.0",
+  "version": "2.2.0",
   "description": "用 Antigravity 原生子代理分工、交接和独立复核，查看本机协作看板。使用 /super-swarm demo 预览。",
   "logo": "ui/yes.png",
   "author": {

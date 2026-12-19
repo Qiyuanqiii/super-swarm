@@ -39,7 +39,7 @@ define('task', 'Coordinator manages independent tasks. Create with brief, option
   {id,task,action:choice('create','reassign','reopen','retire'),brief,files,needs,
     assignee:str('Worker ID or coordinator. Omit on reassign to return to the pool.',32),text},
   ['id','task','action'])
-define('work', 'Join, claim a ready task, report, submit or acknowledge inbox. Use task + revision for task work and independent reviews, or current round for a complete batch.',
+define('work', 'Join, claim a ready task or acknowledge inbox. Task progress, block, submit and individual review require task + current revision from packet or claim. Use round for batch review.',
   {id,action:choice('join','claim','progress','block','submit','review','ack'), invite:str('One-time join code only',64),
     guide:{type:'boolean',description:'Join only. Include the bundled member instructions if your host did not load them.'},
     peerTools:{type:'boolean',description:'Join only. Set false when this agent has no direct sibling messaging and wake tools.'},

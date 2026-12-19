@@ -56,10 +56,13 @@ export class Store {
   }
 
   find(root, activeOnly = false) {
-    const sql = activeOnly
-      ? "SELECT doc FROM boards WHERE root=? AND state IN ('running','paused') ORDER BY updated DESC"
-      : "SELECT doc FROM boards WHERE root=? ORDER BY updated DESC LIMIT 30"
-    return this.db.prepare(sql).all(key(root)).map(row => JSON.parse(row.doc))
+    // Every open board still reserves its files. Only bound the closed history.
+    const dir = key(root)
+    const rows = this.db.prepare(`SELECT doc FROM boards WHERE root=? AND state IN ('running','paused')
+      ORDER BY updated DESC, rowid DESC`).all(dir)
+    if (!activeOnly) rows.push(...this.db.prepare(`SELECT doc FROM boards WHERE root=? AND state IN ('finished','stopped')
+      ORDER BY updated DESC, rowid DESC LIMIT 30`).all(dir))
+    return rows.map(row => JSON.parse(row.doc))
   }
 
   save(board, entries) {

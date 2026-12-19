@@ -60,8 +60,41 @@ Run `npm run art` to regenerate the 96 px favicon, the 96 px composer and skill 
 
 ## Release ZIPs
 
-From the repository root, run `python .github/package.py` with Git and Python 3.10+. The script reads the current commit and writes three archives and `SHA256SUMS.txt` to `dist/release/`.
+Run the following commands from the repository root with Node.js 24+, Git and Python 3.10+. Use a clean checkout of the release commit. The shared tests read the working tree by default. The packager uses `git archive HEAD` and writes six ZIPs and `SHA256SUMS.txt` to `dist/release/`.
 
-- `codex-swarm-windows.zip` contains the Codex installer, its relative marketplace, both skills and the runtime.
+```powershell
+node --test tests/*.test.mjs
+if ($LASTEXITCODE) { throw 'Source regressions failed' }
+python .github/test_packages.py
+if ($LASTEXITCODE) { throw 'Package tests failed' }
+python .github/package.py
+if ($LASTEXITCODE) { throw 'Packaging failed' }
+$version = (Get-Content -Raw codex/package.json | ConvertFrom-Json).version
+$dest = Join-Path 'dist' ('verified-' + [guid]::NewGuid().ToString('N'))
+python .github/verify_packages.py dist/release --version $version --extract-to $dest
+if ($LASTEXITCODE) { throw 'Package verification failed' }
+$previous = $env:SWARM_BUNDLE_DIR
+try {
+    $env:SWARM_BUNDLE_DIR = $dest
+    node --test tests/*.test.mjs
+    if ($LASTEXITCODE) { throw 'Bundle regressions failed' }
+} finally {
+    $env:SWARM_BUNDLE_DIR = $previous
+}
+.\.github\test_codex_install.ps1 -Package (Join-Path $dest 'codex-swarm-windows\codex-swarm')
+```
+
+The shared suite starts five local MCP servers over stdio and calls the DSH engine directly, using temporary data. It checks task identity, revision changes, review, active boards, file ownership and compatibility with older boards. With `SWARM_BUNDLE_DIR` set, a missing package fails the test. The verifier checks all six archives before extraction and requires an empty destination. Omit `--extract-to` to check the ZIPs in place.
+
+The Windows installer test uses a temporary Codex home and a stub registry CLI by default. Add `-UseInstalledCodex` to exercise a local CLI in an isolated profile. The test checks new installs, upgrades, removal and custom prompt preservation. No model calls are needed.
+
+### Archive layout
+
+- `codex-swarm-windows.zip` contains the Codex installer, relative marketplace, both skills, the prompt template and runtime under `codex-swarm/`.
 - `qoder-swarm.zip` places the Qoder plugin manifest at the ZIP root.
 - `dsh-swarm-windows.zip` contains the DSH desktop plugin, installer and tests under `dsh-swarm/`.
+- `claude-swarm-windows.zip` contains the local marketplace, installer and plugin under `claude-swarm/`.
+- `antigravity-swarm.zip` places `plugin.json` at the ZIP root.
+- `zcode-swarm-windows.zip` contains the local marketplace, installer and plugin under `zcode-swarm/`.
+
+The [Windows workflow](../.github/workflows/ci.yml) runs both passes alongside each client's own tests. On a manual run or a matching version tag it saves the verified ZIPs and checksum file as a workflow artifact. Publishing a GitHub release is a separate step.

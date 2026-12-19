@@ -9,7 +9,7 @@
       "name": "super-swarm",
       "source": "./claude-swarm",
       "description": "用 Claude Code 原生子智能体分工、交接证据和独立复核，在本机看板追踪任务。",
-      "version": "1.0.0",
+      "version": "2.2.0",
       "license": "MIT"
     }
   ]

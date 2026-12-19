@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-swarm",
-  "version": "1.0.0",
+  "version": "2.2.0",
   "private": true,
   "type": "module",
   "description": "DSH 蜂群协作。通过 /swarm 组建原生子智能体团队，分派任务、交接证据并独立复核。",

@@ -137,7 +137,9 @@ def decide(body, serial):
             assert "row count" not in str(result["assignments"])
             args=dict(id=runid,action="review",round=result["round"],verdict="pass",text="Checked results",evidence=["both A and B have 2 rows"])
         else:
-            args=dict(id=runid,action="submit",text="Found 2 rows",evidence=[actor+" row count 2"])
+            task, = result["tasks"]
+            args=dict(id=runid,action="submit",task=task["id"],revision=task["revision"],
+                      text="Found 2 rows",evidence=[actor+" row count 2"])
         return [function("work",args)]
     if step==3:
         assert result["state"]=="running"

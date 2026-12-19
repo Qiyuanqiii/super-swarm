@@ -258,7 +258,7 @@ test('Swarm calls keep group routing, corrections, dashboard and receipts consis
   assert.deepEqual([current.progress,current.updated],[saved.progress,saved.updated])
   assert.deepEqual(team.snapshot(id,'main',second.seq).pending,[{name:'test-2',count:1,through:second.seq}])
   assert.throws(()=>call('work',{action:'ack',through:second.seq},'outsider'),/no role/)
-  call('work',{action:'submit',text:'完成',evidence:['第 3 页']},'test-1')
+  call('work',{action:'submit',task:'test-1',revision:1,text:'完成',evidence:['第 3 页']},'test-1')
   const packet = add('verifier')
   assert.doesNotMatch(JSON.stringify(packet),/第 3 页|已复核|pending|unread/)
   assert.throws(()=>call('work',{action:'ack',through:second.seq},'verifier'),/Blind review/)

@@ -180,14 +180,12 @@ export function claim(b, m, a, log) {
 }
 
 export function selectTask(b, sender, a) {
-  const unfinished = owned(b,sender).filter(t => !done(t))
-  check(a.task !== undefined || unfinished.length === 1,
-    unfinished.length > 1 ? 'Specify a task when several assignments are open' : 'No open assignment. Ask the coordinator to reopen it.')
-  const t = a.task === undefined ? unfinished[0] : getTask(b,a.task)
+  check(a.task !== undefined, 'Stale or missing task. Specify a task and its current revision from your packet.')
+  const t = getTask(b,a.task)
   check(t.assignee === sender, 'Only the assigned owner can update this task')
   check(!done(t), 'Work already recorded. Ask the coordinator to reopen it.')
   check(!waitingFor(b,t).length, 'Waiting for dependencies')
-  check(a.revision === t.revision || (a.revision === undefined && t.revision === 1),
+  check(a.revision === t.revision,
     'Stale or missing task revision. Fetch your current packet.')
   return t
 }

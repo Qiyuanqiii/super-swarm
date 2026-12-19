@@ -41,12 +41,12 @@ async function checkMascot() {
     send('work',{action:'join',invite},name)
   }
   send('post',{text:'汇总按付款日期统计，退款单单列。',to:['orders','amount'],kind:'decision'})
-  send('work',{action:'submit',text:'共 128 笔订单，两个重复订单号已标出。',evidence:['orders.csv　第 46、79 行与原始单据重复'],artifacts:['reports/duplicates.csv']},'orders')
+  send('work',{action:'submit',task:'orders',revision:1,text:'共 128 笔订单，两个重复订单号已标出。',evidence:['orders.csv　第 46、79 行与原始单据重复'],artifacts:['reports/duplicates.csv']},'orders')
   send('post',{text:'我已按付款日期重新计算。请确认这两笔退款是否计入导出。',to:['orders'],kind:'question'},'amount')
   send('post',{text:'导出保留退款记录，合计字段单独扣减。',to:['amount'],kind:'handoff'},'orders')
   send('control',{action:'checkpoint',text:'已核对订单号。等待金额复算和格式检查，之后交给复核员。'})
-  send('work',{action:'progress',text:'表头编码正确，正在核对跨月记录的日期。'},'format')
-  send('work',{action:'submit',text:'逐行复算后金额一致，两笔退款均已扣减。',evidence:['amount.csv　合计 12,804.50 元，差额 0.00 元']},'amount')
+  send('work',{action:'progress',task:'format',revision:1,text:'表头编码正确，正在核对跨月记录的日期。'},'format')
+  send('work',{action:'submit',task:'amount',revision:1,text:'逐行复算后金额一致，两笔退款均已扣减。',evidence:['amount.csv　合计 12,804.50 元，差额 0.00 元']},'amount')
   const url=await board.link(id,'root')
   const executablePath = process.env.TEST_BROWSER
   let browser
@@ -166,7 +166,7 @@ async function checkMascot() {
     await page.locator('#feed .more:visible').last().click()
     assert.ok(await page.locator('#feed li.is-open').isVisible())
     await page.locator('[data-view="members"]').click()
-    send('work',{action:'progress',text:'按月份逐笔复核退款日期和导出表头。'.repeat(15)},'format')
+    send('work',{action:'progress',task:'format',revision:1,text:'按月份逐笔复核退款日期和导出表头。'.repeat(15)},'format')
     const expand=page.locator('#people [data-key="format"] .more')
     await expand.waitFor()
     await expand.focus()
@@ -176,13 +176,13 @@ async function checkMascot() {
     await page.keyboard.press('Enter')
     assert.equal(await expand.getAttribute('aria-expanded'),'true')
     assert.ok(await page.locator('#members').isVisible())
-    send('work',{action:'block',text:'等待更新日期字段。'},'format')
-    send('work',{action:'submit',text:'日期字段已补齐。',evidence:['orders.csv 日期列']},'format')
+    send('work',{action:'block',task:'format',revision:1,text:'等待更新日期字段。'},'format')
+    send('work',{action:'submit',task:'format',revision:1,text:'日期字段已补齐。',evidence:['orders.csv 日期列']},'format')
     const {invite}=send('assign',{name:'verifier',brief:'复核日期列与原始订单。'})
     const review=send('work',{action:'join',invite},'verifier')
     send('work',{action:'review',round:review.round,verdict:'changes',fix:['format'],
       text:'请统一日期格式。',evidence:['日期列有两种分隔符']},'verifier')
-    const batch=send('work',{action:'submit',text:'日期分隔符已统一。',evidence:['日期列逐行对照']},'format')
+    const batch=send('work',{action:'submit',task:'format',revision:2,text:'日期分隔符已统一。',evidence:['日期列逐行对照']},'format')
     send('work',{action:'review',round:batch.round,verdict:'pass',
       text:'全部日期与源文件一致。',evidence:['128 条日期均相同']},'verifier')
     await page.locator('[data-view="board"]').click()

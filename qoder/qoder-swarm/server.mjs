@@ -1,5 +1,6 @@
 import {createInterface} from 'node:readline'
 import {randomBytes} from 'node:crypto'
+import manifest from './.qoder-plugin/plugin.json' with {type:'json'}
 import {Store} from './lib/store.mjs'
 import {Swarm} from './lib/swarm.mjs'
 import {validate, tools} from './lib/tools.mjs'
@@ -7,7 +8,7 @@ import {Dashboard} from './lib/dashboard.mjs'
 import {appTools, appResource, readApp, readView} from './lib/app.mjs'
 
 let team, dashboard, offersApps = false
-const version = '2.1.0'
+const {version} = manifest
 const instructions = '明确要求 Swarm 协作、蜂群协作或 /swarm 时使用 swarm 技能，按需调用 Qoder 原生子智能体。查询和讨论插件时不要建队。start 和 work(join) 各返回私有 roleKey，后续仅在自己的工具参数中使用。成员用 work(join,guide=true) 接受邀请。'
 const send = object => process.stdout.write(JSON.stringify({jsonrpc:'2.0',...object}) + '\n')
 const fail = (id,code,message) => send({id,error:{code,message}})

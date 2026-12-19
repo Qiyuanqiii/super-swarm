@@ -1,11 +1,12 @@
 import {createInterface} from 'node:readline'
+import manifest from './.codex-plugin/plugin.json' with {type:'json'}
 import {Store} from './lib/store.mjs'
 import {Swarm} from './lib/swarm.mjs'
 import {validate, tools} from './lib/tools.mjs'
 import {Dashboard} from './lib/dashboard.mjs'
 
 let team, dashboard
-const version = '2.1.2'
+const {version} = manifest
 const instructions = 'For /swarm, $swarm or an explicit request for Swarm 协作 or 蜂群协作, use the installed $swarm skill. Delegate task execution to native subagents. A bare /swarm arms the next task. Board lookups, questions and opt-outs do not start teams. Invited agents use $swarm:member.'
 const send = object => process.stdout.write(JSON.stringify({jsonrpc:'2.0',...object}) + '\n')
 const fail = (id,code,message) => send({id,error:{code,message}})

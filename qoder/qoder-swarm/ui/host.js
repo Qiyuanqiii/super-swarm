@@ -47,7 +47,7 @@ window.swarmHost = (() => {
   async function connect() {
     if(ready) return
     const res=await request('ui/initialize',{protocolVersion:'2026-01-26',
-      appInfo:{name:'qoder-swarm',version:'2.1.0'},appCapabilities:{availableDisplayModes:['fullscreen']}})
+      appInfo:qoderAppInfo,appCapabilities:{availableDisplayModes:['fullscreen']}})
     if(res?.protocolVersion!=='2026-01-26' || !res.hostCapabilities?.serverTools) throw Error('此窗口未提供看板工具，请从 Qoder 桌面端打开。')
     if(['light','dark'].includes(res.hostContext?.theme) && !pref('theme')) theme(res.hostContext.theme)
     ready=true

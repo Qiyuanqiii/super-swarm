@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -28,6 +29,8 @@ jobs:
             claude/package-lock.json
             antigravity/package-lock.json
             zcode/package-lock.json
+      - name: Run shared regressions against all six clients
+        run: node --test tests/*.test.mjs
       - name: Test Codex
         working-directory: codex
         run: npm test
@@ -93,5 +96,30 @@ jobs:
       - name: Check the ZCode browser board and sandboxed sidebar
         working-directory: zcode
         run: npm run test:ui
+      - name: Exercise release checks with damaged packages
+        run: python .github/test_packages.py
       - name: Package all plugins from the checked-out commit
         run: python .github/package.py
+      - name: Verify release version, checksums and archive layouts
+        run: |
+          $version = (Get-Content -Raw codex/package.json | ConvertFrom-Json).version
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") {
+            throw "Tag $env:GITHUB_REF_NAME does not match plugin version $version"
+          }
+          python .github/verify_packages.py dist/release --version $version --extract-to dist/verified
+      - name: Run the same regressions against the extracted ZIPs
+        env:
+          SWARM_BUNDLE_DIR: dist/verified
+        run: node --test tests/*.test.mjs
+      - name: Test the packaged Codex installer in an isolated profile
+        run: ./.github/test_codex_install.ps1 -Package dist/verified/codex-swarm-windows/codex-swarm
+      - name: Save verified ZIPs and checksums
+        if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: super-swarm-${{ github.sha }}
+          path: |
+            dist/release/*.zip
+            dist/release/SHA256SUMS.txt
+          if-no-files-found: error
+          compression-level: 0

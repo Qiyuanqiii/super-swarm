@@ -1,0 +1,18 @@
+{
+  "name": "super-swarm-antigravity",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "build:app": "node tools/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:ui": "node tests/ui.cjs && node tests/pane.mjs",
+    "demo": "node super-swarm/demo.mjs"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/ext-apps": "2.2.0",
+    "esbuild": "0.28.2",
+    "playwright": "1.66.0"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "super-swarm",
+  "displayName": "Super Swarm",
+  "version": "1.0.0",
+  "description": "用 Antigravity 原生子代理分工、交接和独立复核，查看本机协作看板。使用 /super-swarm demo 预览。",
+  "logo": "ui/yes.png",
+  "author": {
+    "name": "Qiyuanqiii",
+    "url": "https://github.com/Qiyuanqiii"
+  },
+  "homepage": "https://github.com/Qiyuanqiii/super-swarm",
+  "repository": "https://github.com/Qiyuanqiii/super-swarm",
+  "license": "MIT",
+  "keywords": [
+    "swarm",
+    "collaboration",
+    "subagents",
+    "dashboard"
+  ],
+  "suggestedPrompts": [
+    "/super-swarm demo",
+    "/super-swarm board",
+    "/super-swarm status"
+  ]
+}

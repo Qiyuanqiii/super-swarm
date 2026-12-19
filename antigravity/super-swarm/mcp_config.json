@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "team": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/server.mjs"
+      ]
+    }
+  }
+}

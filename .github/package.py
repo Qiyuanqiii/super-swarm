@@ -1,4 +1,4 @@
-"""Build the three client ZIPs from tracked files in one Git tree."""
+"""Build the client ZIPs from tracked files in one Git tree."""
 import hashlib
 import io
 import json
@@ -13,11 +13,14 @@ CODEX = "codex/plugins/swarm/"
 QODER = "qoder/qoder-swarm/"
 DSH = "dsh/dsh-swarm/"
 CATALOG = ".agents/plugins/marketplace.json"
+CLAUDE_CATALOG = ".claude-plugin/marketplace.json"
 
 
 def build(ref):
+    claude_install = ["install.ps1", "tools/install.mjs", "tools/runtime.json", "README.md", "README.en.md"]
     paths = ["LICENSE", CATALOG, "codex/" + CATALOG, "codex/install.ps1",
-             "codex/INSTALL.md", CODEX, QODER, DSH]
+             "codex/INSTALL.md", CODEX, QODER, DSH, "claude/claude-swarm/", ":(glob)claude/preview/*.png",
+             "claude/" + CLAUDE_CATALOG, *("claude/" + path for path in claude_install)]
     snapshot = subprocess.check_output(
         ["git", "archive", "--format=zip", ref, "--", *paths], cwd=ROOT)
     with zipfile.ZipFile(io.BytesIO(snapshot)) as tree:
@@ -27,10 +30,17 @@ def build(ref):
     codex["LICENSE"] = files["LICENSE"]
     qoder = {p.removeprefix(QODER): data for p, data in files.items() if p.startswith(QODER)}
     dsh = {p.removeprefix(DSH): data for p, data in files.items() if p.startswith(DSH)}
+    claude = {p.removeprefix("claude/"): data for p, data in files.items() if p.startswith("claude/")}
     for source, prefix in [(files, "./codex/"), (codex, "./")]:
         plugin = json.loads(source[CATALOG])["plugins"][0]
         if plugin["source"]["path"] != prefix + "plugins/swarm":
             raise ValueError("Marketplace does not point to the packaged plugin")
+    if json.loads(claude[CLAUDE_CATALOG])["plugins"][0]["source"] != "./claude-swarm":
+        raise ValueError("Claude Code marketplace does not point to the packaged plugin")
+    runtime = json.loads(claude["tools/runtime.json"])
+    expected = [p for p in claude if p == CLAUDE_CATALOG or p.startswith("claude-swarm/")]
+    if sorted(runtime) != sorted(expected):
+        raise ValueError("Claude Code runtime file list does not match the packaged plugin")
     board = ["ui/index.html", "ui/ui.js", "ui/style.css"]
     mcp = board + [".mcp.json", "server.mjs", "skills/swarm/SKILL.md", "members/member/SKILL.md"]
     desktop = board + ["install.ps1", "tools/install.mjs", "host.mjs", "client.js",
@@ -40,6 +50,8 @@ def build(ref):
         ("codex-swarm-windows.zip", codex, "codex-swarm/", "plugins/swarm/", ".codex-plugin/plugin.json", mcp),
         ("qoder-swarm.zip", qoder, "", "", ".qoder-plugin/plugin.json", mcp),
         ("dsh-swarm-windows.zip", dsh, "dsh-swarm/", "", "package.json", desktop),
+        ("claude-swarm-windows.zip", claude, "claude-swarm/", "", "claude-swarm/.claude-plugin/plugin.json",
+         claude_install + ["preview/board.png"] + runtime),
     ]
     DIST.mkdir(parents=True, exist_ok=True)
     checksums = []

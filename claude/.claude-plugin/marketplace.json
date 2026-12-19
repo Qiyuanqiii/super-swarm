@@ -1,0 +1,16 @@
+{
+  "name": "super-swarm-local",
+  "owner": {
+    "name": "Qiyuanqiii"
+  },
+  "description": "Super Swarm for Claude Code",
+  "plugins": [
+    {
+      "name": "super-swarm",
+      "source": "./claude-swarm",
+      "description": "用 Claude Code 原生子智能体分工、交接证据和独立复核，在本机看板追踪任务。",
+      "version": "1.0.0",
+      "license": "MIT"
+    }
+  ]
+}

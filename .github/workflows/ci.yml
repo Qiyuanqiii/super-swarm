@@ -25,6 +25,7 @@ jobs:
           cache-dependency-path: |
             codex/package-lock.json
             qoder/package-lock.json
+            claude/package-lock.json
       - name: Test Codex
         working-directory: codex
         run: npm test
@@ -34,11 +35,16 @@ jobs:
       - name: Test DSH collaboration, desktop client and installer
         working-directory: dsh/dsh-swarm
         run: npm test
+      - name: Test Claude Code collaboration and plugin
+        working-directory: claude
+        run: npm test
       - name: Install dev dependencies
         run: |
           npm ci --prefix codex --ignore-scripts
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           npm ci --prefix qoder --ignore-scripts
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm ci --prefix claude --ignore-scripts
       - name: Rebuild icons and portraits
         working-directory: codex
         run: |
@@ -54,5 +60,8 @@ jobs:
       - name: Check the Qoder MCP app and browser board
         working-directory: qoder
         run: npm run test:ui
-      - name: Package all three plugins from the checked-out commit
+      - name: Check the Claude Code board on desktop and mobile
+        working-directory: claude
+        run: npm run test:ui
+      - name: Package all plugins from the checked-out commit
         run: python .github/package.py

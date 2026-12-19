@@ -18,11 +18,13 @@ CLAUDE_CATALOG = ".claude-plugin/marketplace.json"
 
 
 def build(ref):
-    claude_install = ["install.ps1", "tools/install.mjs", "tools/runtime.json", "README.md", "README.en.md"]
+    installer = ["install.ps1", "tools/install.mjs", "tools/runtime.json", "README.md", "README.en.md"]
     paths = ["LICENSE", CATALOG, "codex/" + CATALOG, "codex/install.ps1",
              "codex/INSTALL.md", CODEX, QODER, DSH, "claude/claude-swarm/", ":(glob)claude/preview/*.png",
-             "claude/" + CLAUDE_CATALOG, *("claude/" + path for path in claude_install),
-             ANTIGRAVITY, "antigravity/tools/runtime.json"]
+             "claude/" + CLAUDE_CATALOG, *("claude/" + path for path in installer),
+             ANTIGRAVITY, "antigravity/tools/runtime.json",
+             "zcode/marketplace.json", "zcode/zcode-swarm/", ":(glob)zcode/preview/*.png",
+             *("zcode/" + path for path in installer)]
     snapshot = subprocess.check_output(
         ["git", "archive", "--format=zip", ref, "--", *paths], cwd=ROOT)
     with zipfile.ZipFile(io.BytesIO(snapshot)) as tree:
@@ -33,6 +35,7 @@ def build(ref):
     qoder = {p.removeprefix(QODER): data for p, data in files.items() if p.startswith(QODER)}
     dsh = {p.removeprefix(DSH): data for p, data in files.items() if p.startswith(DSH)}
     claude = {p.removeprefix("claude/"): data for p, data in files.items() if p.startswith("claude/")}
+    zcode = {p.removeprefix("zcode/"): data for p, data in files.items() if p.startswith("zcode/")}
     antigravity = {p.removeprefix(ANTIGRAVITY): data for p, data in files.items() if p.startswith(ANTIGRAVITY)}
     ag_runtime = json.loads(files["antigravity/tools/runtime.json"])
     if sorted(antigravity) != sorted(ag_runtime):
@@ -41,12 +44,13 @@ def build(ref):
         plugin = json.loads(source[CATALOG])["plugins"][0]
         if plugin["source"]["path"] != prefix + "plugins/swarm":
             raise ValueError("Marketplace does not point to the packaged plugin")
-    if json.loads(claude[CLAUDE_CATALOG])["plugins"][0]["source"] != "./claude-swarm":
-        raise ValueError("Claude Code marketplace does not point to the packaged plugin")
-    runtime = json.loads(claude["tools/runtime.json"])
-    expected = [p for p in claude if p == CLAUDE_CATALOG or p.startswith("claude-swarm/")]
-    if sorted(runtime) != sorted(expected):
-        raise ValueError("Claude Code runtime file list does not match the packaged plugin")
+    for client, payload, catalog in [("claude", claude, CLAUDE_CATALOG), ("zcode", zcode, "marketplace.json")]:
+        folder = client + "-swarm"
+        if json.loads(payload[catalog])["plugins"][0]["source"] != "./" + folder:
+            raise ValueError(f"{client} marketplace does not point to the packaged plugin")
+        expected = [p for p in payload if p == catalog or p.startswith(folder + "/")]
+        if sorted(json.loads(payload["tools/runtime.json"])) != sorted(expected):
+            raise ValueError(f"{client} runtime file list does not match the packaged plugin")
     board = ["ui/index.html", "ui/ui.js", "ui/style.css"]
     mcp = board + [".mcp.json", "server.mjs", "skills/swarm/SKILL.md", "members/member/SKILL.md"]
     desktop = board + ["install.ps1", "tools/install.mjs", "host.mjs", "client.js",
@@ -57,8 +61,10 @@ def build(ref):
         ("qoder-swarm.zip", qoder, "", "", ".qoder-plugin/plugin.json", mcp),
         ("dsh-swarm-windows.zip", dsh, "dsh-swarm/", "", "package.json", desktop),
         ("claude-swarm-windows.zip", claude, "claude-swarm/", "", "claude-swarm/.claude-plugin/plugin.json",
-         claude_install + ["preview/board.png"] + runtime),
+         installer + ["preview/board.png"] + json.loads(claude["tools/runtime.json"])),
         ("antigravity-swarm.zip", antigravity, "", "", "plugin.json", ag_runtime),
+        ("zcode-swarm-windows.zip", zcode, "zcode-swarm/", "", "zcode-swarm/.zcode-plugin/plugin.json",
+         installer + ["preview/board.png", "preview/stickers.png"] + json.loads(zcode["tools/runtime.json"])),
     ]
     DIST.mkdir(parents=True, exist_ok=True)
     checksums = []

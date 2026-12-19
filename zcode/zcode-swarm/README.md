@@ -1,0 +1,11 @@
+# Super Swarm · ZCode
+
+在 ZCode 新会话中输入 `/swarm` 和任务，或选择 **Super Swarm 蜂群** 面板查看内存示例。点看板左上角的小狐狸可以翻看 11 张表情。输入 `/swarm board` 打开当前协作看板，`/swarm demo` 只预览示例。聊天命令由当前会话的模型执行。
+
+插件通过 ZCode 的 Agent 和 SendMessage 分工。执行员按任务版本交付证据，独立复核员只查看要求与产物。文件范围是分工约定，操作权限由 ZCode 管理。请勿分享本机看板链接、邀请或角色凭据。
+
+需要 Node.js 24 或更新版本。可在本目录运行 `node demo.mjs` 预览，按 Ctrl+C 退出。真实任务保存在 ZCode 分配的插件数据目录下的 `boards.sqlite`。示例不读写该数据库。
+
+在安装包中运行 `.\install.ps1 -Action Uninstall` 可卸载插件，保留已有看板数据。
+
+[MIT](LICENSE) · [第三方许可](THIRD_PARTY_NOTICES.txt)

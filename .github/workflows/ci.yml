@@ -27,6 +27,7 @@ jobs:
             qoder/package-lock.json
             claude/package-lock.json
             antigravity/package-lock.json
+            zcode/package-lock.json
       - name: Test Codex
         working-directory: codex
         run: npm test
@@ -42,6 +43,9 @@ jobs:
       - name: Test Antigravity collaboration, installer and MCP App
         working-directory: antigravity
         run: npm test
+      - name: Test ZCode collaboration, installer and MCP App
+        working-directory: zcode
+        run: npm test
       - name: Install dev dependencies
         run: |
           npm ci --prefix codex --ignore-scripts
@@ -51,12 +55,20 @@ jobs:
           npm ci --prefix claude --ignore-scripts
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           npm ci --prefix antigravity --ignore-scripts
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm ci --prefix zcode --ignore-scripts
       - name: Check the bundled Antigravity MCP Apps SDK
         working-directory: antigravity
         run: |
           npm run build:app
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           git diff --exit-code -- super-swarm/ui/host.js super-swarm/THIRD_PARTY_NOTICES.txt
+      - name: Check the bundled ZCode MCP Apps SDK
+        working-directory: zcode
+        run: |
+          npm run build:app
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git diff --exit-code -- zcode-swarm/ui/host.js zcode-swarm/THIRD_PARTY_NOTICES.txt
       - name: Rebuild icons and portraits
         working-directory: codex
         run: |
@@ -77,6 +89,9 @@ jobs:
         run: npm run test:ui
       - name: Check the Antigravity browser board and sandboxed MCP App
         working-directory: antigravity
+        run: npm run test:ui
+      - name: Check the ZCode browser board and sandboxed sidebar
+        working-directory: zcode
         run: npm run test:ui
       - name: Package all plugins from the checked-out commit
         run: python .github/package.py

@@ -1,0 +1,39 @@
+{
+  "name": "super-swarm",
+  "version": "1.0.0",
+  "description": "Coordinate ZCode agents with a local Super Swarm board, revision tracking and independent review.",
+  "author": {
+    "name": "Qiyuanqiii"
+  },
+  "license": "MIT",
+  "skills": "./skills",
+  "commands": "./commands",
+  "agents": "./agents",
+  "mcpServers": {
+    "team": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "${ZCODE_PLUGIN_ROOT}/server.mjs"
+      ],
+      "cwd": "${ZCODE_PROJECT_DIR}",
+      "env": {
+        "ZCODE_PLUGIN_DATA": "${ZCODE_PLUGIN_DATA}"
+      }
+    }
+  },
+  "ui": {
+    "surfaces": [
+      {
+        "id": "board",
+        "title": {
+          "en": "Super Swarm",
+          "zh-CN": "Super Swarm 蜂群"
+        },
+        "server": "team",
+        "resourceUri": "ui://super-swarm/board.html",
+        "availability": "session"
+      }
+    ]
+  }
+}

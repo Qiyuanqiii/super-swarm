@@ -5,8 +5,8 @@
 <h1 align="center">Qoder Swarm</h1>
 
 <p align="center">
-  <a href="https://github.com/Qiyuanqiii/codex-swarm/releases/latest/download/qoder-swarm.zip"><strong>Download plugin ZIP</strong></a> ·
-  <a href="README.md">简体中文</a> · <a href="../codex/README.en.md">Codex edition</a>
+  <a href="https://github.com/Qiyuanqiii/super-swarm/releases/latest/download/qoder-swarm.zip"><strong>Download plugin ZIP</strong></a> ·
+  <a href="README.md">简体中文</a> · <a href="../codex/README.en.md">Codex edition</a> · <a href="../dsh/README.en.md">DSH edition</a>
 </p>
 
 Start a team with `/swarm` in Qoder. Members share tasks, messages and evidence. A reviewer checks the original artifacts against the assignment. Open the board under **More → Qoder Swarm**.
@@ -16,7 +16,7 @@ Start a team with `/swarm` in Qoder. Members share tasks, messages and evidence.
 ## Install
 
 1. Check that `node -v` reports Node.js 24 or newer and that Qoder can find `node` on PATH.
-2. Download [qoder-swarm.zip](https://github.com/Qiyuanqiii/codex-swarm/releases/latest/download/qoder-swarm.zip). Keep the ZIP intact.
+2. Download [qoder-swarm.zip](https://github.com/Qiyuanqiii/super-swarm/releases/latest/download/qoder-swarm.zip). Keep the ZIP intact.
 3. In Qoder Desktop, go to **Extensions → Plugins → Add plugin → Import plugin**. Choose the ZIP and check that the `swarm` connector is available in the plugin details.
 4. In a new conversation, select `/swarm` or ask “Use Swarm to compare the counts in both checklists and review the results independently.”
 

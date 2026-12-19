@@ -5,8 +5,8 @@
 <h1 align="center">Qoder Swarm</h1>
 
 <p align="center">
-  <a href="https://github.com/Qiyuanqiii/codex-swarm/releases/latest/download/qoder-swarm.zip"><strong>下载插件 ZIP</strong></a> ·
-  <a href="README.en.md">English</a> · <a href="../codex/">Codex 版</a>
+  <a href="https://github.com/Qiyuanqiii/super-swarm/releases/latest/download/qoder-swarm.zip"><strong>下载插件 ZIP</strong></a> ·
+  <a href="README.en.md">English</a> · <a href="../codex/">Codex 版</a> · <a href="../dsh/">DSH 版</a>
 </p>
 
 在 Qoder 里输入 `/swarm` 发起协作。成员共享任务、消息和证据，复核员先看任务要求与原始产物。打开「更多 → Qoder Swarm」就能查看看板。
@@ -16,7 +16,7 @@
 ## 安装
 
 1. 确认在终端运行 `node -v` 显示 24 或更高版本。Qoder 需要能从 PATH 找到 Node.js。
-2. 下载 [qoder-swarm.zip](https://github.com/Qiyuanqiii/codex-swarm/releases/latest/download/qoder-swarm.zip)，保留 ZIP 格式。
+2. 下载 [qoder-swarm.zip](https://github.com/Qiyuanqiii/super-swarm/releases/latest/download/qoder-swarm.zip)，保留 ZIP 格式。
 3. 在 Qoder 桌面端打开「扩展 → 插件 → 添加插件 → 导入插件」，选择刚下载的文件。打开 **Qoder Swarm** 的详情，确认连接器 `swarm` 显示可用。
 4. 新开会话，选择 `/swarm`，或直接输入「用 Swarm 协作，核对两份清单的有效行数并独立复核」。
 

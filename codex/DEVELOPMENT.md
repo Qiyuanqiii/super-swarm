@@ -60,4 +60,8 @@ Run `npm run art` to regenerate the 96 px favicon, the 96 px composer and skill 
 
 ## Release ZIPs
 
-From the repository root, run `python .github/package.py` with Git and Python 3.10+. The script reads the current commit and puts `codex-swarm-windows.zip`, `qoder-swarm.zip` and `SHA256SUMS.txt` in `dist/release/`. The Windows archive contains the installer, its relative marketplace, both skills and the runtime. The Qoder archive puts the plugin manifest at the ZIP root.
+From the repository root, run `python .github/package.py` with Git and Python 3.10+. The script reads the current commit and writes three archives and `SHA256SUMS.txt` to `dist/release/`.
+
+- `codex-swarm-windows.zip` contains the Codex installer, its relative marketplace, both skills and the runtime.
+- `qoder-swarm.zip` places the Qoder plugin manifest at the ZIP root.
+- `dsh-swarm-windows.zip` contains the DSH desktop plugin, installer and tests under `dsh-swarm/`.

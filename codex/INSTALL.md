@@ -1,6 +1,6 @@
 # Swarm for Codex
 
-[中文说明](https://github.com/Qiyuanqiii/codex-swarm/tree/main/codex#readme) · [English guide](https://github.com/Qiyuanqiii/codex-swarm/blob/main/codex/README.en.md)
+[中文说明](https://github.com/Qiyuanqiii/super-swarm/tree/main/codex#readme) · [English guide](https://github.com/Qiyuanqiii/super-swarm/blob/main/codex/README.en.md)
 
 ## 安装
 
@@ -20,4 +20,4 @@ Run the installer from a newer package to upgrade. Use `.\install.ps1 -Uninstall
 
 ## License
 
-[MIT](https://github.com/Qiyuanqiii/codex-swarm/blob/main/LICENSE) · [Artwork](https://github.com/Qiyuanqiii/codex-swarm/blob/main/codex/DEVELOPMENT.md#artwork)
+[MIT](https://github.com/Qiyuanqiii/super-swarm/blob/main/LICENSE) · [Artwork](https://github.com/Qiyuanqiii/super-swarm/blob/main/codex/DEVELOPMENT.md#artwork)

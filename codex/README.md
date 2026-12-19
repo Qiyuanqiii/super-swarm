@@ -8,9 +8,10 @@
 
 <p align="center">
   <a href="README.en.md">English</a> ·
-  <a href="https://github.com/Qiyuanqiii/codex-swarm/releases/latest/download/codex-swarm-windows.zip"><strong>下载 Windows 版</strong></a> ·
-  <a href="https://github.com/Qiyuanqiii/codex-swarm/releases">版本记录</a> ·
-  <a href="DEVELOPMENT.md">开发与测试</a>
+  <a href="https://github.com/Qiyuanqiii/super-swarm/releases/latest/download/codex-swarm-windows.zip"><strong>下载 Windows 版</strong></a> ·
+  <a href="https://github.com/Qiyuanqiii/super-swarm/releases">版本记录</a> ·
+  <a href="DEVELOPMENT.md">开发与测试</a> ·
+  <a href="../qoder/">Qoder 版</a> · <a href="../dsh/">DSH 版</a>
 </p>
 
 想象你正在检查一份月报。一个成员改导出逻辑，另一个拿到账单就能复算，第三个检查窄屏显示。复核员发现跨月退款的规则有问题，退回相关任务。已经通过的页面检查可以保留。
@@ -27,7 +28,7 @@ Swarm 把这些交接记录在项目的本地看板里。你可以点进任一�
 
 需要 Windows、PowerShell 5.1 或更高版本、Node.js 24 或更高版本，以及能安装本地插件、调用原生子智能体的 Codex。先确认终端能运行 `node -v` 和 `codex --version`。
 
-1. 解压 [Windows 安装包](https://github.com/Qiyuanqiii/codex-swarm/releases/latest/download/codex-swarm-windows.zip)，在包含 `install.ps1` 的目录打开 PowerShell。也可以在克隆的仓库根目录操作。
+1. 解压 [Windows 安装包](https://github.com/Qiyuanqiii/super-swarm/releases/latest/download/codex-swarm-windows.zip)，在包含 `install.ps1` 的目录打开 PowerShell。也可以在克隆的仓库根目录操作。
 2. 执行 `.\install.ps1`。插件已包含运行所需的文件，无需安装 npm 依赖或另配 API 密钥。
 3. 重新打开 Codex 桌面端，在空输入框键入 `/swarm`，选中 **`prompts:swarm`**，再补上任务。当前窗口也可以输入 `@Swarm` 选择技能，或直接发送下面这句。
 

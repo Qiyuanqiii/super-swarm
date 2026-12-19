@@ -1,0 +1,29 @@
+{
+  "name": "@local/dsh-swarm",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "DSH 蜂群协作。通过 /swarm 组建原生子智能体团队，分派任务、交接证据并独立复核。",
+  "license": "MIT",
+  "exports": {
+    ".": "./host.mjs",
+    "./client": "./client.js",
+    "./assets/*": "./ui/*"
+  },
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-commands",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node --test test/engine.test.mjs test/client.test.mjs test/install.test.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

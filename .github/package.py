@@ -1,4 +1,4 @@
-"""Build both runtime ZIPs from a Git tree, excluding local data and development files."""
+"""Build the three client ZIPs from tracked files in one Git tree."""
 import hashlib
 import io
 import json
@@ -11,12 +11,13 @@ ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist" / "release"
 CODEX = "codex/plugins/swarm/"
 QODER = "qoder/qoder-swarm/"
+DSH = "dsh/dsh-swarm/"
 CATALOG = ".agents/plugins/marketplace.json"
 
 
 def build(ref):
     paths = ["LICENSE", CATALOG, "codex/" + CATALOG, "codex/install.ps1",
-             "codex/INSTALL.md", CODEX, QODER]
+             "codex/INSTALL.md", CODEX, QODER, DSH]
     snapshot = subprocess.check_output(
         ["git", "archive", "--format=zip", ref, "--", *paths], cwd=ROOT)
     with zipfile.ZipFile(io.BytesIO(snapshot)) as tree:
@@ -25,20 +26,26 @@ def build(ref):
     codex = {p.removeprefix("codex/"): data for p, data in files.items() if p.startswith("codex/")}
     codex["LICENSE"] = files["LICENSE"]
     qoder = {p.removeprefix(QODER): data for p, data in files.items() if p.startswith(QODER)}
+    dsh = {p.removeprefix(DSH): data for p, data in files.items() if p.startswith(DSH)}
     for source, prefix in [(files, "./codex/"), (codex, "./")]:
         plugin = json.loads(source[CATALOG])["plugins"][0]
         if plugin["source"]["path"] != prefix + "plugins/swarm":
             raise ValueError("Marketplace does not point to the packaged plugin")
+    board = ["ui/index.html", "ui/ui.js", "ui/style.css"]
+    mcp = board + [".mcp.json", "server.mjs", "skills/swarm/SKILL.md", "members/member/SKILL.md"]
+    desktop = board + ["install.ps1", "tools/install.mjs", "host.mjs", "client.js",
+                       "adapter/runtime.mjs", "adapter/native.mjs", "adapter/commands.mjs",
+                       "lib/engine.mjs", "ui/portraits.png", "ui/yes.jpg", "ui/no.jpg"]
     targets = [
-        ("codex-swarm-windows.zip", codex, "codex-swarm/", "plugins/swarm/", ".codex-plugin"),
-        ("qoder-swarm.zip", qoder, "", "", ".qoder-plugin"),
+        ("codex-swarm-windows.zip", codex, "codex-swarm/", "plugins/swarm/", ".codex-plugin/plugin.json", mcp),
+        ("qoder-swarm.zip", qoder, "", "", ".qoder-plugin/plugin.json", mcp),
+        ("dsh-swarm-windows.zip", dsh, "dsh-swarm/", "", "package.json", desktop),
     ]
     DIST.mkdir(parents=True, exist_ok=True)
     checksums = []
-    for name, payload, folder, base, metadata in targets:
-        manifest = json.loads(payload[base + metadata + "/plugin.json"])
-        for path in [".mcp.json", "server.mjs", "ui/index.html", "ui/ui.js", "ui/style.css",
-                     "skills/swarm/SKILL.md", "members/member/SKILL.md"]:
+    for name, payload, folder, base, metadata, required in targets:
+        manifest = json.loads(payload[base + metadata])
+        for path in required:
             if not payload.get(base + path):
                 raise ValueError(f"Missing {path} in {name}")
         with zipfile.ZipFile(DIST / name, "w") as archive:

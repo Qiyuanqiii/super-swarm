@@ -8,9 +8,10 @@
 
 <p align="center">
   <a href="README.md">简体中文</a> ·
-  <a href="https://github.com/Qiyuanqiii/codex-swarm/releases/latest/download/codex-swarm-windows.zip"><strong>Download for Windows</strong></a> ·
-  <a href="https://github.com/Qiyuanqiii/codex-swarm/releases">Releases</a> ·
-  <a href="DEVELOPMENT.md">Development</a>
+  <a href="https://github.com/Qiyuanqiii/super-swarm/releases/latest/download/codex-swarm-windows.zip"><strong>Download for Windows</strong></a> ·
+  <a href="https://github.com/Qiyuanqiii/super-swarm/releases">Releases</a> ·
+  <a href="DEVELOPMENT.md">Development</a> ·
+  <a href="../qoder/README.en.md">Qoder edition</a> · <a href="../dsh/README.en.md">DSH edition</a>
 </p>
 
 Suppose you’re fixing a monthly report. One agent updates the CSV export. A second checks the totals against the ledger as soon as the export is ready. A third checks the mobile layout. If the reviewer spots a refund assigned to the wrong month, the team can revisit the affected work and keep the layout approval.
@@ -29,7 +30,7 @@ The board currently uses Chinese labels. The examples above use synthetic data.
 
 You need **Windows**, PowerShell 5.1 or later, Node.js 24 or later, and a Codex installation with local plugin support and native subagents. Check that `node -v` and `codex --version` both work in PowerShell.
 
-1. Extract the [Windows package](https://github.com/Qiyuanqiii/codex-swarm/releases/latest/download/codex-swarm-windows.zip) and open PowerShell in the folder containing `install.ps1`. You can also use the root of a cloned repository.
+1. Extract the [Windows package](https://github.com/Qiyuanqiii/super-swarm/releases/latest/download/codex-swarm-windows.zip) and open PowerShell in the folder containing `install.ps1`. You can also use the root of a cloned repository.
 2. Run `.\install.ps1`. The package includes the built assets. There is no runtime npm install or separate model API key.
 3. Reopen the Codex desktop app. Type `/swarm` in an empty composer, choose **`prompts:swarm`**, then add a task. You can also select `@Swarm` in an open window or send the request below.
 

@@ -31,6 +31,9 @@ jobs:
       - name: Test Qoder collaboration
         working-directory: qoder
         run: npm test
+      - name: Test DSH collaboration, desktop client and installer
+        working-directory: dsh/dsh-swarm
+        run: npm test
       - name: Install dev dependencies
         run: |
           npm ci --prefix codex --ignore-scripts
@@ -51,5 +54,5 @@ jobs:
       - name: Check the Qoder MCP app and browser board
         working-directory: qoder
         run: npm run test:ui
-      - name: Package both plugins from the checked-out commit
+      - name: Package all three plugins from the checked-out commit
         run: python .github/package.py

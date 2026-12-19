@@ -17,4 +17,4 @@
 
 本地数据在 Qoder 配置目录下的 `plugins/data/qoder-swarm@local/boards.sqlite`，与 Codex 的看板分开。保护看板文件和临时浏览器链接。
 
-基于 [Codex Swarm 2.1.0](https://github.com/Qiyuanqiii/codex-swarm) 的本机适配，保留 MIT 许可。图标和九格表情由用户提供的角色参考及经选定的生成素材制作。
+基于 [Codex Swarm 2.1.0](https://github.com/Qiyuanqiii/super-swarm) 的本机适配，保留 MIT 许可。图标和九格表情由用户提供的角色参考及经选定的生成素材制作。

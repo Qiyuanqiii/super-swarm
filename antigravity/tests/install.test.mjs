@@ -20,6 +20,10 @@ test('plugin has one distinct command, two subagent-only roles, one server and a
     assert.match(source,/^subagent: true$/m)
     assert.match(source,/^model: inherit$/m)
   }
+  const toolsOf=source=>[...(source.match(/^tools:\r?\n((?:  - .+\r?\n?)+)/m)?.[1]??'').matchAll(/^  - (.+)$/gm)].map(m=>m[1].trim())
+  assert.deepEqual(toolsOf(read('agents/swarm-worker.md')),
+    ['read_file','edit_file','write_file','run_command','manage_task','search_web','send_message'])
+  assert.deepEqual(toolsOf(read('agents/swarm-verifier.md')),['read_file','send_message'])
   assert(!read('agents/swarm-verifier.md').match(/run_command|edit_file|write_file/))
   assert.deepEqual(Object.keys(JSON.parse(read('mcp_config.json')).mcpServers),['team'])
 })

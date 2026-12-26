@@ -17,14 +17,14 @@ description: "Use for an explicit /swarm command or a request to coordinate ZCod
 
 ## 分工与交付
 
-1. 用 start(workspace,title,goal) 建队，传绝对工作区路径、精简标题和中立的任务目标、约束与验收条件。已知容量时 slots 包括自己。结合实际预算安排人员，小任务可先派一名执行者，再由另一人复核。按 board 命令打开看板，告知用户分工和链接。
-2. 用 assign(name,label,specialty,brief,files,needs) 生成一次性邀请。name 为唯一的 ASCII 短名，files 限制互不重叠的相对写入路径，空数组只读。初始任务与成员同名，needs 只指向较早任务。领取公共任务先 assign(memberOnly=true)，再 task(action="create",task,brief,files,needs) 入池。只派就绪任务。主控写文件也要先以 assignee="coordinator" 给自己建任务，完成后 work(action="submit",task,revision,text,evidence,artifacts) 交付并接受复核。
-3. 每个邀请在 ZCode 用 `Agent` 分别启动全新上下文。按工具列出的 subagent_type 选择插件的 super-swarm:worker 或 super-swarm:verifier。若未列出，使用可访问本插件的 general-purpose 并在 prompt 中明确其唯一角色。通过 description 概括分工，prompt 只给必要内容，保留本插件 MCP 访问，按需提供原工作区的最小权限。复核只需要读取产物、回复和本插件的 board、work。记录实际 agent ID。只向对应子代理直接传运行编号、一次性邀请、必要的工作区约束和以下要求。不要用公开简报、群消息或另一个人的线程发送邀请。
+1. 用 start(workspace,title,goal) 建队，传绝对工作区路径、精简标题和中立的任务目标、约束与验收条件。已知容量时 slots 包括自己。结合实际预算安排人员，小任务可先派一名执行者，再由另一人复核。简述分工；用户要求查看时再按 board 命令打开看板并提供链接。
+2. 用 assign(name,label,specialty,brief,files,needs) 生成一次性邀请。name 为唯一的 ASCII 短名，files 限制互不重叠的相对写入路径，空数组不修改共享交付。初始任务与成员同名，needs 只指向较早任务。领取公共任务先 assign(memberOnly=true)，再 task(action="create",task,brief,files,needs) 入池。只派就绪任务。主控写文件也要先以 assignee="coordinator" 给自己建任务，完成后 work(action="submit",task,revision,text,evidence,artifacts) 交付并接受复核。
+3. 每个邀请在 ZCode 用 `Agent` 分别启动全新上下文。按工具列出的 subagent_type 选择插件的 super-swarm:worker 或 super-swarm:verifier。若未列出，使用可访问本插件的 general-purpose 并在 prompt 中明确其唯一角色。通过 description 概括分工，prompt 只给必要内容，保留本插件 MCP 访问，按需提供原工作区的最小权限。复核员需能读取中性任务包、独立检索并使用宿主已授权的命令和测试检查原件；不授予修改原交付的任务。记录实际 agent ID。只向对应子代理直接传运行编号、一次性邀请、必要的工作区约束和以下要求。不要用公开简报、群消息或另一个人的线程发送邀请。
 
-   > 仅加入 RUN_ID。用 mcp__plugin_super-swarm_team__work(id="RUN_ID",action="join",invite="INVITE",guide=true,peerTools=false)，保管返回的个人 roleKey。按成员指引处理自己的任务包。不要另行建队。
+   > 仅加入 RUN_ID。用 mcp__plugin_super-swarm_team__work(id="RUN_ID",action="join",invite="INVITE",guide=true,peerTools=false)，只有确认当前工具能寻址并唤醒同级成员时才改为 peerTools=true。保管个人 roleKey，优先直接使用返回的完整任务包。不要另行建队。
 
-4. 启动回执不代表交付。收到通知后读 board(view="status") 和 inbox，处理后 work(action="ack",through)。用 post 交接，事实附 evidence。根据 routes 用 `SendMessage` 向对应的 agent ID 发送运行编号和事件序号（to 为 Agent 返回的本地 ID，message 只含编号），唤醒空闲线程。如果原线程已终止，核实停止后用 assign(replace=true) 换新邀请。看板记录不会自动启动子代理。若宿主无法给成员本插件工具，说明受限环节，不要代为加入或伪造交付。
-5. 首份提交后立即邀请 name="verifier"、files=[] 的全新复核员，只给原始要求、产物访问条件和其本人邀请。不得提供讨论、答案或作者自评。复核员只读 board(view="packet")，逐项核实 task 和 revision。后续只通知运行编号和事件序号。退回由原作者刷新任务包、修正后提交，复核员核实新版本。缺失独立复核时如实报告。
+4. 启动回执不代表交付。普通通知直接读 inbox；需就绪、待审、阻塞名单或里程碑状态时再读 board(view="status")，按序处理事件，只对连续已处理的最后游标做一次 work(action="ack",through)，不得跨过未处理事件。用 post 交接，事实附 evidence。根据 routes 用 `SendMessage` 向对应的 agent ID 发送运行编号和事件序号（to 为 Agent 返回的本地 ID，message 只含编号），唤醒空闲线程。via=coordinator 或不能确认寻址和唤醒、原生投递失败时由主控转达；看板记录不算送达。若对方已确认处理，则不重复唤醒。如果原线程已终止，核实停止后用 assign(replace=true) 换新邀请。看板记录不会自动启动子代理。若宿主无法给成员本插件工具，说明受限环节，不要代为加入或伪造交付。
+5. 首份提交后立即邀请 name="verifier"、files=[] 的全新复核员，只给原始要求、产物访问条件和其本人邀请。不得提供讨论、答案或作者自评。复核员仅从中性任务包取任务，逐项独立核实 task 和 revision。后续提交仍由主控向复核员单独通知运行编号和事件序号。退回由原作者刷新任务包、修正后提交，复核员核实新版本。缺失独立复核时如实报告。
 6. 所有有效任务均有证据且当前版本通过后，主控亲自核查交付，调用 control(action="finish",text) 归档。简述交付位置、实际检查和局限。
 
 ## 调整

@@ -31,7 +31,7 @@ Try `/swarm Compare the README with the installation steps and independently ver
 | `/swarm list` | Find runs in this workspace |
 | `/swarm help` | Show usage |
 
-The coordinator delegates through ZCode's `Agent` and routes follow-ups with `SendMessage`. The `super-swarm:worker` agent submits evidence for each revision. A fresh `super-swarm:verifier` gets the requirements and artifacts without the team's discussion. Reviews apply to the current revision. Agents agree on file ownership while the host enforces permissions. The coordinator should report unavailable tools and unverified work.
+The coordinator delegates through ZCode's `Agent` and routes follow-ups with `SendMessage`. The `super-swarm:worker` agent submits evidence for each revision. A fresh `super-swarm:verifier` gets the requirements and artifacts without the team's discussion. Reviews apply to the current revision. Agents agree on file ownership while the host enforces permissions. Reviewers may use authorized search and Bash tools independently. Test caches and reports belong in an authorized temporary verification directory or isolated copy, not in the submitted work. The coordinator should report unavailable tools and unverified work.
 
 The [ZCode MCP Apps interface](https://github.com/zai-org/ZCode/blob/main/UI_PLUGIN.md) provides a session sidebar. For live work, `open_board` issues a scoped reader to the panel. The browser fallback binds to a random port on `127.0.0.1`. Keep links, role keys and invitations private. Links expire when the process ends or membership is revoked. Use `/swarm board` to reopen the view from a session with its original role key. A new session without that key can list workspace runs.
 

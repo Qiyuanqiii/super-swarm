@@ -82,7 +82,6 @@ export function createTask(store, b, a, implicit = false, replace = false) {
     // Scope checks only need current assignments, never another board's feed.
     for (const t of tasks(board)) {
       if (board.id === b.id && t.id === id) continue
-      if (board.id === b.id) check(t.brief.toLowerCase() !== brief.toLowerCase(), 'Duplicate assignment for ' + t.id)
       const conflict = files.find(file => t.files.some(other => overlaps(file,other)))
       check(!conflict, 'Write scope overlaps ' + (board.id === b.id ? t.id : 'another open board') + ' at ' + conflict)
     }

@@ -41,7 +41,7 @@ On desktop versions with [MCP Apps](https://antigravity.google/docs/mcp-apps/), 
 ## Access and storage
 
 - The coordinator uses [invoke_subagent](https://antigravity.google/docs/subagents/) for a fresh context per invitation and `send_message` to wake idle members. The host needs to allow the plugin’s MCP tools for each participant.
-- Invitations and individual role keys stay in their own tool calls. The client controls access to conversation history. Agreed file scopes guide workers. The host enforces permissions.
+- Invitations and individual role keys stay in their own tool calls. The client controls access to conversation history. Agreed file scopes guide workers. The host enforces permissions. Reviewers may use authorized tools to list files, search, inspect and independently rerun tests. Put test caches and reports in an authorized temporary verification directory or isolated copy, not in the submitted work; host permissions remain unchanged.
 - The board only listens on `127.0.0.1`. The embedded view reads snapshots from its own server. History is stored in `boards.sqlite` under the plugin data directory. The reviewer can read a neutral packet but cannot open the team discussion. Approval of an old revision cannot pass a newer submission.
 
 ## Development

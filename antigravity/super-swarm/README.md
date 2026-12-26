@@ -16,6 +16,6 @@
 
 **安装**　把含本文件的插件目录放在 `~/.gemini/config/plugins/super-swarm/` 下，确认 `plugin.json` 直接位于该目录，重新打开 Antigravity。也可用 `agy plugin install` 安装解压后的目录。
 
-本插件不修改模型或审批设置。通过工作区授权约束子代理，约定的文件范围不能替代系统权限。历史保存在插件数据目录的 `boards.sqlite`。内置 MCP 服务使用 Node.js 标准库，离线页面已打包，第三方授权见 [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt)。
+本插件不修改模型或审批设置。通过工作区授权约束子代理，约定的文件范围不能替代系统权限。复核员可以在授权范围内独立运行检查和测试，测试缓存及报告写入获准的临时验证目录或隔离副本，不修改作者交付。历史保存在插件数据目录的 `boards.sqlite`。内置 MCP 服务使用 Node.js 标准库，离线页面已打包，第三方授权见 [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt)。
 
 [项目与文档](https://github.com/Qiyuanqiii/super-swarm) · [MIT](LICENSE)

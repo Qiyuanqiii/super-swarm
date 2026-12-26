@@ -2,6 +2,12 @@
 
 [简体中文](CHANGELOG.md) · [Installation by client](README.en.md#choose-your-client)
 
+## Unreleased
+
+- Independent reviewers may use host-authorized directory inspection, read-only Git, commands and tests. Use authorized separate verification output for caches and reports without editing submitted artifacts, and report any checks that could not run.
+- Reuse complete join packets, refresh on follow-up or revision changes, and read board views as needed. Send directly to peers only when native addressing and waking are available.
+- Distinct tasks may share the same brief. Task identity, write-scope exclusion and independent review remain unchanged.
+
 ## v2.2.0
 
 For Codex, Qoder, DeepSeek Harness, Claude Code, Antigravity and ZCode.

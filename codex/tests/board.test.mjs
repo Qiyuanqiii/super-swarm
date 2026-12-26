@@ -90,7 +90,7 @@ test('claims enforce dependencies, and rework invalidates transitive deliverable
   assert.equal(call('board').submitted,3)
 })
 
-test('canonical write scopes, duplicates and run isolation',t=>{
+test('canonical write scopes, independent briefs and run isolation',t=>{
   const {dir,team,start,assign,call,ctl}=create(t)
   mkdirSync(join(dir,'lib'))
   symlinkSync(join(dir,'lib'),join(dir,'alias'),'junction')
@@ -100,7 +100,8 @@ test('canonical write scopes, duplicates and run isolation',t=>{
   assign('src',{files:['lib/']})
   assert.throws(()=>assign('y',{files:['lib\\src.js']}), /overlaps/)
   if (process.platform === 'win32') assert.throws(()=>assign('y',{files:['LIB']}), /overlaps/)
-  assert.throws(()=>assign('other',{brief:'核对 src'}), /Duplicate/)
+  assert.equal(assign('other',{brief:'核对 src',files:[]}).name,'other')
+  assert.throws(()=>assign('other'), /Name already in use/)
   assign('lib2',{files:['lib2']})
   assert.throws(()=>team.call('start',start,'main'),/Already/)
   const {id} = team.call('start',start,'other')

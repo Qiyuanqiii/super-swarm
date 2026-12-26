@@ -25,7 +25,7 @@ Open **Qoder Swarm** from More or the conversation's app menu. Use the top-left 
 ## How it works
 
 - The coordinator records assignments and file ownership. Members claim ready tasks. When the host cannot wake a peer directly, the coordinator relays requests.
-- Reviewers receive the requirements and original artifacts first. They can return individual revisions for changes. A green check indicates approval. A red cross indicates a blocker or a requested change.
+- Reviewers receive the requirements and original artifacts first. They can rerun checks independently using the tools authorized by the native Qoder session and return individual revisions for changes. Preserve the originals and use an authorized isolated copy or output directory for checks with write side effects. The plugin grants no additional shell or file access; report checks that could not be rerun. A green check indicates approval. A red cross indicates a blocker or a requested change.
 - Local history lives in `plugins/data/qoder-swarm@local/boards.sqlite` under the Qoder configuration directory. Keep the original coordinator conversation to continue a run. Redact invitations, role keys and local board URLs before sharing logs.
 - The plugin includes a Qwen-and-bee icon and nine reactions. Some Qoder versions show a generic puzzle piece in the installed list. The plugin icon is visible under Recently installed and on the board.
 

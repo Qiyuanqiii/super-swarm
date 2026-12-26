@@ -32,7 +32,7 @@ Claude Code 处理技能时会使用当前模型和额度。完全离线预览�
 
 ## 管理安装
 
-安装脚本将运行文件复制到 Claude 配置目录下的 `plugin-sources/super-swarm-local/`，通过 Claude Code 自带插件命令在用户范围注册 `super-swarm@super-swarm-local`。原有模型和权限继续生效。运行 `.\install.ps1 -Action Status` 检查状态，运行 `.\install.ps1 -Action Uninstall` 移除插件和本地市场注册，保留本地源文件和协作数据库。
+安装脚本将运行文件复制到 Claude 配置目录下的 `plugin-sources/super-swarm-local/`，通过 Claude Code 自带插件命令在用户范围注册 `super-swarm@super-swarm-local`。原有模型和权限继续生效。复核员可用已授权的搜索与 Bash 独立运行检查和测试；测试缓存及报告写入获准的临时验证目录或隔离副本，不修改作者交付。运行 `.\install.ps1 -Action Status` 检查状态，运行 `.\install.ps1 -Action Uninstall` 移除插件和本地市场注册，保留本地源文件和协作数据库。
 
 ## 从源码验证
 

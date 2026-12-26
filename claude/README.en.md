@@ -26,7 +26,7 @@ Claude Code uses your configured model when it processes the skill. To preview t
 /swarm Check the setup instructions without editing anything. Have one agent read the README and another check dependencies. Ask an independent reviewer to verify the original files. Report missing steps and line numbers.
 ```
 
-Use `/swarm board` for the current board, `/swarm status` for progress and `/swarm tasks` for the task pool. Use `/swarm pause`, `/swarm resume` or `/swarm stop` to manage the run. Agents use existing Claude Code permissions. The reviewer has read-only file access and cannot run shell commands.
+Use `/swarm board` for the current board, `/swarm status` for progress and `/swarm tasks` for the task pool. Use `/swarm pause`, `/swarm resume` or `/swarm stop` to manage the run. Agents use existing Claude Code permissions. The reviewer may use authorized search and Bash tools to run independent checks and tests. Put test caches and reports in an authorized temporary verification directory or isolated copy without changing the submitted work. Bash is not itself a read-only permission boundary.
 
 Keep the loopback link and role credentials private. The link expires when its MCP server exits. A new session can list workspace summaries with `/swarm list`. Access to details requires the original role credential.
 

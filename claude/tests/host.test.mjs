@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {existsSync,readFileSync} from 'node:fs'
+import {existsSync,readFileSync,readdirSync} from 'node:fs'
 import path from 'node:path'
 import {executable,profile,messages,plugin,root} from './claude.mjs'
 import {tools} from '../claude-swarm/lib/engine.mjs'
@@ -10,6 +10,15 @@ const prefix='mcp__plugin_super-swarm_swarm__'
 const toolNames=tools.map(t=>prefix+t.name).sort()
 const read=file=>readFileSync(path.join(plugin,file),'utf8')
 const manifest=JSON.parse(read('.claude-plugin/plugin.json'))
+const frontmatter=source=>{
+  const header=source.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)?.[1]
+  assert.notEqual(header,undefined,'Missing role frontmatter')
+  return header
+}
+const toolList=(role,field)=> {
+  const line=frontmatter(read('agents/'+role+'.md')).match(new RegExp('^'+field+': (.*)$','m'))?.[1]??''
+  return line.replace(/^\[|\]$/g,'').split(',').map(t=>t.trim()).filter(Boolean).sort()
+}
 
 test('local marketplace names the plugin, public skill and native agents consistently',()=>{
   const market=JSON.parse(read('../.claude-plugin/marketplace.json'))
@@ -24,19 +33,20 @@ test('local marketplace names the plugin, public skill and native agents consist
   assert(skill.includes(prefix))
   for(const role of ['worker','verifier']) {
     assert(skill.includes('super-swarm:'+role))
-    const agent=read('agents/'+role+'.md')
+    const agent=frontmatter(read('agents/'+role+'.md'))
     assert(agent.includes('name: '+role+'\n'))
     assert(agent.includes('model: inherit'))
     assert(!/^(permissionMode|hooks|mcpServers):/m.test(agent))
   }
-  assert.equal(read('agents/verifier.md').match(/^tools: (.*)$/m)[1],
-    'Read, Glob, Grep, ToolSearch, '+prefix+'work, '+prefix+'board')
+  assert.deepEqual(toolList('worker','disallowedTools'),['Agent'])
+  assert.deepEqual(toolList('verifier','tools'),
+    ['Read','Glob','Grep','Bash','ToolSearch',prefix+'work',prefix+'board'].sort())
   assert.equal(JSON.parse(read('.mcp.json')).mcpServers.swarm.args[0],'${CLAUDE_PLUGIN_ROOT}/server.mjs')
 })
 
 const cli={skip:!executable && 'Set CLAUDE_EXE to test a real Claude Code client'}
 const prompt=(command,more=[])=>[...more,'--setting-sources','user','--model','claude-sonnet-4-6',
-  '--no-session-persistence','--permission-mode','dontAsk','--allowedTools','Agent,Read,ToolSearch,SendMessage,Write,'+toolNames.join(','),
+  '--no-session-persistence','--permission-mode','dontAsk','--allowedTools','Agent,Read,Bash,ToolSearch,SendMessage,Write,'+toolNames.join(','),
   '--output-format','stream-json','--verbose','-p',command]
 
 async function invoke(p,args) {
@@ -94,12 +104,12 @@ function scenario(workspace) {
     const label=role+' '+last
     log.push(label)
     if(process.env.SWARM_TRACE) console.log(label,uses.length,uses.length?'':available.filter(t=>t.startsWith('mcp')||['Agent','Bash','Read','Write','ToolSearch','SendMessage'].includes(t)))
-    assert(log.length<46,'Unexpected tool loop')
-    const result=use=>{
+    assert(log.length<60,'Unexpected tool loop')
+    const result=(use,expectedError=false)=>{
       const r=replies.find(b=>b.tool_use_id===use?.id)
       assert(r,'Missing tool result for '+label)
       const text=Array.isArray(r.content)?r.content.find(b=>b.type==='text')?.text:r.content
-      assert(!r.is_error,'Tool error at '+label+': '+String(text).slice(0,130).replace(/sw[ki]_[\w-]+/g,'[private]'))
+      if(expectedError!==null) assert.equal(Boolean(r.is_error),expectedError,'Unexpected tool result at '+label+': '+String(text).slice(0,130).replace(/sw[ki]_[\w-]+/g,'[private]'))
       return text
     }
     const data=use=>JSON.parse(result(use))
@@ -114,8 +124,9 @@ function scenario(workspace) {
       assert(available.includes(prefix+'work'))
       assert(available.includes(prefix+'board'))
       assert(available.includes('Read'))
+      assert(available.includes('Bash'),'Missing independent shell checks for '+role)
       if(role==='verifier') {
-        assert(!available.some(n=>['Write','Edit','Agent','Bash','WebFetch',prefix+'post',prefix+'control'].includes(n)))
+        assert(!available.some(n=>['Write','Edit','Agent','WebFetch',prefix+'post',prefix+'control'].includes(n)))
         assert(!JSON.stringify(body.messages).includes('WORKER_PRIVATE_FINDING'))
       }
       if(!uses.length) return swarm('work',{id:incoming[2],invite:incoming[3],action:'join',guide:true,peerTools:false})
@@ -127,17 +138,48 @@ function scenario(workspace) {
       const [assignment]=role==='worker'?packet.tasks:packet.assignments
       assert.equal(assignment.id,'count')
       if(last==='board') {
-        if (assignment.revision===2 && role==='worker') return issue('Write',{file_path:path.join(workspace,'total.txt'),content:'20\n'})
-        return issue('Read',{file_path:path.join(workspace,assignment.revision===1?'sample.txt':'total.txt')})
+        if(role==='verifier') {
+          // Run a real command against the original fixture. The cache goes to
+          // the disposable profile TMPDIR, not the submitted workspace.
+          const command="cache=$(mktemp) && expected=$(awk -F, 'NR>1 {sum += $2} END {print sum}' sample.txt) && actual=$(cat total.txt) && printf 'expected=%s actual=%s\\n' \"$expected\" \"$actual\" > \"$cache\" && cat \"$cache\" && { swarm_check_rc=0; test \"$expected\" = \"$actual\" || swarm_check_rc=$?; printf 'CHECK_EXIT=%s\\n' \"$swarm_check_rc\"; exit \"$swarm_check_rc\"; }"
+          assert.equal(readFileSync(path.join(workspace,'total.txt'),'utf8'),assignment.revision===1?'21\n':'20\n')
+          return issue('Bash',{command,description:'Independently recalculate quantities without changing the submission'})
+        }
+        if(assignment.revision===2) return issue('Write',{file_path:path.join(workspace,'total.txt'),content:'20\n'})
+        return issue('Bash',{command:'ls -1',description:'List the original fixture files'})
       }
-      if(last==='Read'||last==='Write') {
+      if(last==='Bash') {
+        if(role==='worker') {
+          assert(result(uses.at(-1)).includes('sample.txt'))
+          return issue('Read',{file_path:path.join(workspace,'sample.txt')})
+        }
+        const red=assignment.revision===1
+        // Native clients differ in how a nonzero Bash status is wrapped.
+        // The command prints its real test exit status and exits with that status.
+        const output=result(uses.at(-1),red?null:false)
+        assert.match(output,red?/expected=20 actual=21/:/expected=20 actual=20/)
+        assert.match(output,red?/CHECK_EXIT=1\b/:/CHECK_EXIT=0\b/)
+        assert.deepEqual(readdirSync(workspace).sort(),['sample.txt','total.txt'])
+        assert.equal(readFileSync(path.join(workspace,'sample.txt'),'utf8'),'name,quantity\npear,8\napple,12\n')
+        assert.equal(readFileSync(path.join(workspace,'total.txt'),'utf8'),red?'21\n':'20\n')
+        if(process.env.SWARM_TRACE) console.log('verifier shell outcome:',red?'exit 1 expected=20 actual=21':'exit 0 expected=20 actual=20')
+        return swarm('work',{id,roleKey,action:'review',task:'count',revision:assignment.revision,
+          verdict:red?'changes':'pass',text:red?'The total is incorrect.':'Independently recalculated the quantity.',
+          evidence:[red?'exit 1: expected=20 actual=21':'exit 0: expected=20 actual=20']})
+      }
+      if(last==='Read') {
+        assert.equal(role,'worker')
         const sample=result(uses.at(-1))
-        if(assignment.revision===1)assert(sample.includes('pear,8')&&sample.includes('apple,12'))
-        else if(role==='verifier') assert(sample.includes('20'))
-        const common={id,roleKey,task:'count',revision:assignment.revision,evidence:['8 + 12 = 20']}
-        return swarm('work',role==='worker'?
-          {...common,action:'submit',text:'WORKER_PRIVATE_FINDING',artifacts:assignment.revision===1?['sample.txt']:['sample.txt','total.txt']}:
-          {...common,action:'review',verdict:assignment.revision===1?'changes':'pass',text:assignment.revision===1?'Please include total.txt as requested.':'Independently counted 20.'})
+        assert(sample.includes('pear,8')&&sample.includes('apple,12'))
+        return issue('Write',{file_path:path.join(workspace,'total.txt'),content:'21\n'})
+      }
+      if(last==='Write') {
+        assert.equal(role,'worker')
+        result(uses.at(-1))
+        const actual=assignment.revision===1?'21':'20'
+        assert.equal(readFileSync(path.join(workspace,'total.txt'),'utf8'),actual+'\n')
+        return swarm('work',{id,roleKey,task:'count',revision:assignment.revision,evidence:['Wrote total.txt='+actual],
+          action:'submit',text:'WORKER_PRIVATE_FINDING',artifacts:['sample.txt','total.txt']})
       }
       data(uses.at(-1))
       return end(role+'_DONE_'+assignment.revision)
@@ -196,12 +238,14 @@ function scenario(workspace) {
   }
   return {route,check(){
     assert(done)
-    assert.equal(log.filter(x=>x.endsWith(' Read')).length,3)
-    assert.equal(log.filter(x=>x==='worker Write').length,1)
+    assert.equal(log.filter(x=>x==='worker Read').length,1)
+    assert.equal(log.filter(x=>x==='worker Bash').length,1)
+    assert.equal(log.filter(x=>x==='worker Write').length,2)
+    assert.equal(log.filter(x=>x==='verifier Bash').length,2)
   }}
 }
 
-test('installed /swarm resumes a native worker and blind reviewer after a correction request',cli,async t=>{
+test('installed /swarm independently reruns real failing and passing checks with a native reviewer',cli,async t=>{
   const p=profile()
   t.after(()=>p.close())
   await p.claude(['plugin','marketplace','add',process.env.SWARM_PACKAGE_DIR||root,'--scope','user','--json'])

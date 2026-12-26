@@ -18,14 +18,14 @@ argument-hint: "[任务 | demo | board | status | tasks | knowledge | inbox | li
 
 ## 分工与交付
 
-1. 用 start(workspace,title,goal) 建立看板。使用绝对工作区路径和简短的目标、限制与验收条件。若知道实际预算，slots 包括自己。按返回方案结合实际需求选人，小任务可以先派一人，再由另一人复核。用 board(view="live") 把本机链接和分工交给用户。
-2. 对每个成员调用 assign(name,label,specialty,brief,files,needs)。name 为唯一 ASCII 短名，brief 中性明确，files 限定互不重叠的相对写入路径，空数组只读。默认任务与成员同名，needs 引用较早的任务。领取公共任务时先 assign(memberOnly=true)，再 task(action="create",task,brief,files,needs) 入池。只调度就绪任务。主控如需改文件，先为自己创建 assignee="coordinator" 的任务，完成后用 work(action="submit",task,revision,text,evidence,artifacts) 提交真实证据，同样接受独立复核。
+1. 用 start(workspace,title,goal) 建立看板。使用绝对工作区路径和简短的目标、限制与验收条件。若知道实际预算，slots 包括自己。按返回方案结合实际需求选人，小任务可以先派一人，再由另一人复核。简述分工；用户要求查看时再用 board(view="live") 提供本机链接。
+2. 对每个成员调用 assign(name,label,specialty,brief,files,needs)。name 为唯一 ASCII 短名，brief 中性明确，files 限定互不重叠的相对写入路径，空数组不修改共享交付。默认任务与成员同名，needs 引用较早的任务。领取公共任务时先 assign(memberOnly=true)，再 task(action="create",task,brief,files,needs) 入池。只调度就绪任务。主控如需改文件，先为自己创建 assignee="coordinator" 的任务，完成后用 work(action="submit",task,revision,text,evidence,artifacts) 提交真实证据，同样接受独立复核。
 3. 每个邀请都用**全新上下文**的 Agent。执行者选 `super-swarm:worker`，独立复核员选 `super-swarm:verifier`。有 name 字段时用对应成员名，记录实际返回的 agentId。只私下传运行编号、该成员的一次性邀请、必要的工作区约束和这句话（替换占位符）：
 
-   > 只加入 RUN_ID，调用 Swarm 的 work(id="RUN_ID",action="join",invite="INVITE",guide=true,peerTools=false)，保管返回的个人 roleKey。按成员指引处理自己的任务包。不要另行建队。
+   > 只加入 RUN_ID，调用 Swarm 的 work(id="RUN_ID",action="join",invite="INVITE",guide=true,peerTools=false)，只有确认当前工具能寻址并唤醒同级成员时才改为 peerTools=true。保管个人 roleKey，优先直接使用返回的完整任务包。不要另行建队。
 
-4. 若 Agent 异步启动，等待宿主完成通知，启动回执不算交付。读 board(view="status") 核对进度，收到事件时读 inbox，处理后 work(action="ack",through)。用 post 交接和记录事实，事实需 evidence。对 routes 按实际能力发送运行编号和事件序号。能直接唤醒时用 SendMessage 向对应的具名 Agent 或 agentId 发送短通知，否则由主控接回结果，确认原线程停止后用 assign(replace=true) 重新邀请并由新 Agent 接续。看板记录本身不会启动 Agent。不得把讨论转交复核员。
-5. 第一份提交到达后立刻邀请 name="verifier"、files=[] 的全新复核员。只给原始要求、访问原始产物的条件与其专属邀请。只让它查 board(view="packet")，逐项核对 task 与 revision。后续提交仅通知运行编号和事件序号。被退回时由原作者读最新任务包、修正、重新提交，复核员检查新版本。缺失独立验证时如实报告，不可自行放行。
+4. 若 Agent 异步启动，等待宿主完成通知，启动回执不算交付。普通事件直接读 inbox；需要就绪、待审、阻塞名单或里程碑状态时才读 board(view="status")，按序处理事件，只对连续已处理的最后游标做一次 work(action="ack",through)，不得跨过未处理事件。用 post 交接和记录事实，事实需 evidence。对 routes 按实际能力发送运行编号和事件序号。能直接唤醒时用 SendMessage 向对应的具名 Agent 或 agentId 发送短通知，若无法确认寻址和唤醒或原生投递失败，由主控转达；不重复唤醒已确认处理的事件。只有原线程已停止且需要替换时，才用 assign(replace=true) 重新邀请并由新 Agent 接续。看板记录本身不会启动 Agent。不得把讨论转交复核员。
+5. 第一份提交到达后立刻邀请 name="verifier"、files=[] 的全新复核员。只给原始要求、访问原始产物的条件与其专属邀请。只给中性任务包；允许在宿主已授权范围内检索、用命令独立复跑，不得修改原交付。逐项核对 task 与 revision。后续提交仍由主控向复核员单独通知运行编号和事件序号。被退回时由原作者读最新任务包、修正、重新提交，复核员检查新版本。缺失独立验证时如实报告，不可自行放行。
 6. 所有有效任务都有证据且当前版本通过后，主控亲自核查结果，调用 control(action="finish",text) 归档。向用户说明交付位置、实际检查及局限。
 
 ## 调整

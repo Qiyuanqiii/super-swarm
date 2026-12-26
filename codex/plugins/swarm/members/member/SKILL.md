@@ -15,7 +15,7 @@ Use the installed Swarm MCP tools. If your coordinator specified the enabled loc
 
 ## Worker
 
-- The packet lists your `tasks`, dependency results and ready IDs. For an unassigned task inspect its scope in `board(view=tasks,task)`, then `work(action=claim,task,revision)` when eligible. Start only after a successful claim and use its **returned revision**. Never race a failed claim or work through an unmet dependency.
+- The packet lists your `tasks`, dependency results and ready IDs. For an unassigned task inspect its scope in `board(view=tasks,task)`, then `work(action=claim,task,revision)` when eligible. Start only after a successful claim and use its **returned revision**. After claiming, fetch a new packet only if the task has dependencies and the current packet and claim receipt lack any of their latest results. Never race a failed claim or work through an unmet dependency.
 - Assigned paths limit shared deliverable edits, not authorized inspection of relevant files. Empty paths mean no edits to deliverables. Check current files and related `board(view=knowledge,q,tag,task)` records first. Record milestones or blockers with `work(action=progress|block,task,revision,text)`. Do not hide failed checks.
 - Share findings via `post(kind,task,tags,text,evidence,artifacts)`. Use fact with evidence, hypothesis for an inference, decision, failure, lead or reference. Correct a current record with `supersedes` and its original sequence. Keep raw secrets, private reasoning and transcripts off the board.
 - On a notification, fetch `board(view=inbox)`, process in order, and `work(action=ack,through)` only through the last handled sequence. Continue if more. Recheck task ownership and revision before new work.

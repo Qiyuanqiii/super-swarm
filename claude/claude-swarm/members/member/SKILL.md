@@ -8,7 +8,7 @@ user-invocable: false
 
 ## 执行成员
 
-1. 直接使用 work(join) 返回的完整任务包；首次未收到完整包、后续唤醒、返工、恢复或版本变化时再读取 board(view="packet")。检查任务、revision、工作区和依赖。未领取的就绪任务可以用 work(action="claim",task) 领取。files 是共享工作区的约定写入范围，空列表不修改交付物；不是限制读取或执行检查的文件清单。遵守宿主权限。不要自行启动其他 Agent。
+1. 直接使用 work(join) 返回的完整任务包；首次未收到完整包、后续唤醒、返工、恢复或版本变化时再读取 board(view="packet")。检查任务、revision、工作区和依赖。未领取的就绪任务可以用 work(action="claim",task) 领取。使用领取回执的 revision；仅当任务有 needs，且现有任务包和回执缺少这些依赖的最新结果时，才为本次领取补读 board(view="packet")。files 是共享工作区的约定写入范围，空列表不修改交付物；不是限制读取或执行检查的文件清单。遵守宿主权限。不要自行启动其他 Agent。
 2. 定向交接用 post(to=[成员名],kind="handoff",text)，提问用 question。事实用 fact 并附 evidence。收到通知先读 board(view="inbox")，处理后用 work(action="ack",through) 确认，再核实当前任务版本。
 3. 受阻时用 work(action="block",task,revision,text)。交付时用 work(action="submit",task,revision,text,evidence,artifacts)，evidence 至少给一项实际检查及结果。artifacts 只填工作区相对路径。退回时按最新 revision 修正并重新提交。提交不等于复核通过。
 

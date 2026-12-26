@@ -27,7 +27,7 @@ Tested on Windows with **DeepSeek Harness Desktop 0.3.0-rc.3**. Open DSH once to
 /swarm Check the README setup instructions and dependency declarations in parallel. Ask an independent reviewer to verify the source files. Do not edit files.
 ```
 
-Real tasks use the current DSH model, permissions, concurrency limits and model allowance. Open the evidence on a message or replay handoffs in the graph. A red cross marks a blocker or a request for changes. A green check marks approval. Closing the board leaves the work running. The board and command help are in Chinese.
+Real tasks use the current DSH model, permissions, concurrency limits and model allowance. Reviewers can independently rerun checks with the host’s authorized search and Bash/PowerShell tools while preserving the originals; tests with write side effects need an authorized isolated copy or output directory. The plugin does not change host permissions. Report any checks that cannot be rerun. Open the evidence on a message or replay handoffs in the graph. A red cross marks a blocker or a request for changes. A green check marks approval. Closing the board leaves the work running. The board and command help are in Chinese.
 
 - `/swarm help` lists commands. `/swarm list` shows this conversation's history.
 - Use `/swarm pause`, `/swarm resume` and `/swarm off` to pause, resume and stop a run.

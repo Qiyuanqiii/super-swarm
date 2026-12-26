@@ -3,7 +3,7 @@ import {check} from '../lib/validation.mjs'
 
 const descriptions = {
   start:'仅在用户明确要求 Swarm 或蜂群协作时开始。使用当前工作区，填写脱敏目标和验收条件。',
-  assign:'分派工作并启动全新 DSH 子智能体。仅当返回 spawn 时在同一 PTC 程序执行 await tools.subagent(result.spawn)。files=[] 约定只读。提交后用 name=verifier 安排独立复核。',
+  assign:'分派工作并启动全新 DSH 子智能体。仅当返回 spawn 时在同一 PTC 程序执行 await tools.subagent(result.spawn)。files=[] 表示不修改共享交付物。提交后用 name=verifier 安排独立复核。',
   task:'管理任务池。创建任务可指定前置 needs 和已有 assignee。改派、重开和撤销需要 text 说明原因。',
   work:'领取任务后使用返回的 revision。汇报任务进度、受阻和提交都需 task、当前 revision、text。提交附 evidence。逐项复核用 task 和 revision，整批用 round，均需 verdict、text 和 evidence。按 through 确认已处理消息。',
   post:'记录知识或定向交接。to 填看板成员名。定向投递由 DSH 处理。fact 附 evidence。不得记录密钥。',
@@ -18,7 +18,10 @@ const schema = {
 }
 const active = ['swarm_board','swarm_work','swarm_post']
 const coordinator = [...active,'swarm_assign','swarm_task','swarm_control']
-const read = new Set(['read','read_image','glob','grep','swarm_board','swarm_work','run_code'])
+// Role-level tools: keep direct artifact edits and further delegation out of
+// independent review, without disabling native inspection or test execution.
+// The host still decides which tools are installed, visible and authorized.
+const reviewTools = new Set(['read','read_image','glob','grep','bash','pwsh','swarm_board','swarm_work','run_code'])
 
 function parameters({name,inputSchema}) {
   const params = {}
@@ -60,7 +63,7 @@ export function registerTools(ctx, api, modes, dispatch) {
     const mode = modes.get(agent)
     if (!mode || mode.you === 'coordinator') return
     if (mode.state !== 'running') return '此协作已暂停或关闭。'
-    if (mode.you === 'verifier' && !read.has(name)) return '独立复核员仅读取原始材料和提交复核结果。'
+    if (mode.you === 'verifier' && !reviewTools.has(name)) return '独立复核员只检查原始材料、独立运行验收并提交结果，不直接编辑交付物或继续派工。'
   })
   return (agent,mode,canStart)=>{
     const names = !mode || mode.armed ? (canStart ? ['swarm_start'] : [])

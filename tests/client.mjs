@@ -107,9 +107,10 @@ export async function fixture(t,client) {
     const role = (who,key) => (name,args) => call(name,{id,...(key && {roleKey:key}),...args},who)
     const owner = role(actor,roleKey)
     const control = action => owner('control',{action,text:action})
-    async function add(name,options) {
+    async function add(name,options,onPacket) {
       const {invite} = await owner('assign',{name,brief:'Check '+name,...options})
       const packet = await call('work',{id,action:'join',invite},name)
+      onPacket?.(packet)
       return role(name,packet.roleKey)
     }
     return {id,owner,control,add,list:() => owner('board',{view:'list',workspace})}

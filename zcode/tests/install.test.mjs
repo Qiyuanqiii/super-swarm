@@ -10,6 +10,13 @@ import {manifest,root,read} from './client.mjs'
 
 const installer = path.resolve(import.meta.dirname,'../tools/install.mjs')
 const market = 'super-swarm-zcode', plugin='super-swarm@'+market
+const frontmatter=source=>{
+  const header=source.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)?.[1]
+  assert.notEqual(header,undefined,'Missing role frontmatter')
+  return header
+}
+const excluded=source=> (frontmatter(source).match(/^disallowedTools: (.*)$/m)?.[1]??'')
+  .replace(/^\[|\]$/g,'').split(',').map(t=>t.trim()).filter(Boolean).sort()
 
 test('ZCode resolves a namespaced skill, slash command, two agents and session sidebar',()=>{
   assert.equal(catalog.name,market)
@@ -26,9 +33,12 @@ test('ZCode resolves a namespaced skill, slash command, two agents and session s
   assert.match(read('skills/swarm/SKILL.md'),/^name: swarm$/m)
   for (const name of ['verifier','worker']) {
     const agent=read('agents/'+name+'.md')
-    assert.match(agent,new RegExp('^name: '+name+'$','m'))
+    const header=frontmatter(agent)
+    assert.match(header,new RegExp('^name: '+name+'$','m'))
     assert.match(agent,/guide=true/)
-    assert.doesNotMatch(agent,/^(model|permissionMode):/m)
+    assert.doesNotMatch(header,/^(model|permissionMode|tools):/m)
+    // Do not accidentally deny the host's Shell or discovery tools.
+    assert.deepEqual(excluded(agent),name==='worker'?['Agent']:['Agent','Edit','NotebookEdit','Write'])
   }
   const [surface]=manifest.ui.surfaces
   assert.equal(surface.availability,'session')

@@ -142,7 +142,6 @@ export function createTask(store, b, a, implicit = false, replace = false) {
     for (const t of reserved) {
       const otherId = t.id ?? t.name
       if (board.id === b.id && otherId === id) continue
-      if (board.id === b.id) check(t.brief.toLowerCase() !== brief.toLowerCase(), 'Duplicate assignment for ' + otherId)
       const conflict = files.find(file => t.files.some(other => overlaps(file,other)))
       check(!conflict, 'Write scope overlaps ' + (board.id === b.id ? otherId : 'another open board') + ' at ' + conflict)
     }

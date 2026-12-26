@@ -108,7 +108,7 @@ function invite(store, b, a, log) {
   const memberOnly = a.memberOnly ?? (existing && role === 'worker' && !held.some(t => t.implicit))
   if (role === 'verifier') {
     check(pending(b).length, 'Wait for submissions before dispatching the verifier')
-    check(!memberOnly && !files.length && !needs.length, 'The verifier is read-only and cannot own a task')
+    check(!memberOnly && !files.length && !needs.length, 'The verifier cannot own a task or reserve deliverable write paths')
   } else if (memberOnly) {
     check(!files.length && !needs.length && !held.some(t => t.implicit), 'memberOnly cannot reserve files or dependencies')
   }

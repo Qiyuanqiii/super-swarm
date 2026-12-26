@@ -4,6 +4,7 @@ import {tmpdir} from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import {createEngine,tools} from '../lib/engine.mjs'
+import {registerTools} from '../adapter/toolset.mjs'
 import {dashboardAssets} from '../lib/dashboard.mjs'
 import {dataFile} from '../lib/store.mjs'
 
@@ -53,6 +54,27 @@ test('DSH identifies the caller independently of tool arguments and only lists i
   await assert.rejects(join(worker,replacement.invite),/independent/)
   await join('replacement',replacement.invite)
   assert.equal(engine.memberSession(id,owner,'build'),'replacement')
+})
+
+test('the verifier guard defers shell authorization to the host only on a running board',() => {
+  // Capture the guard through normal registration. No host tools are executed here.
+  const agent = {}, modes = new Map()
+  let guard
+  const ctx = {
+    effect:fn=>fn(),
+    tools:{include(){},guard:fn=>{guard=fn}}
+  }
+  const api = {AgentToolRegistry:class {register(){}},defineTool:definition=>definition}
+  registerTools(ctx,api,modes)
+  const decision = name=>guard({agent,name})
+
+  modes.set(agent,{you:'verifier',state:'running'})
+  for (const name of ['bash','pwsh']) assert.equal(decision(name),undefined,name)
+  for (const name of ['write','edit','subagent','swarm_assign']) assert.match(decision(name),/\S/,name)
+  for (const state of ['paused','finished','stopped']) {
+    modes.set(agent,{you:'verifier',state})
+    for (const name of ['bash','pwsh']) assert.match(decision(name),/\S/,state+' '+name)
+  }
 })
 
 test('assignments, dependencies, claims and reopened revisions constrain writes',async t => {

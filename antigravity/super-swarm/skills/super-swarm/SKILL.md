@@ -23,9 +23,15 @@ description: "Use for an explicit /super-swarm command or a request to coordinat
 
    > 仅加入 RUN_ID。用 super-swarm_team 的 work(id="RUN_ID",action="join",invite="INVITE",guide=true,peerTools=false)，只有确认当前工具能寻址并唤醒同级成员时才改为 peerTools=true。保管个人 roleKey，优先直接使用返回的完整任务包。不要另行建队。
 
-4. 启动回执不代表交付。普通通知直接读 inbox；需就绪、待审、阻塞名单或里程碑状态时再读 board(view="status")，按序处理事件，只对连续已处理的最后游标做一次 work(action="ack",through)，不得跨过未处理事件。用 post 交接，事实附 evidence。根据 routes 用 `send_message` 向对应的会话 ID 发送运行编号和事件序号，唤醒空闲线程。via=coordinator 或不能确认寻址和唤醒、原生投递失败时由主控转达；看板记录不算送达。若对方已确认处理，则不重复唤醒。如果原线程已终止，核实停止后用 assign(replace=true) 换新邀请。看板记录不会自动启动子代理。若宿主无法给成员本插件工具，说明受限环节，不要代为加入或伪造交付。
+4. 启动回执不代表交付。普通通知直接读 inbox。需就绪、待审、阻塞名单或里程碑状态时再读 board(view="status")，按下方消息处理流程确认整页，不得跨过未处理事件。用 post 交接，事实附 evidence。根据 routes 用 `send_message` 向对应的会话 ID 发送运行编号和事件序号，唤醒空闲线程。via=coordinator 或不能确认寻址和唤醒、原生投递失败时由主控转达。看板记录不算送达。若对方已确认处理，则不重复唤醒。如果原线程已终止，核实停止后用 assign(replace=true) 换新邀请。看板记录不会自动启动子代理。若宿主无法给成员本插件工具，说明受限环节，不要代为加入或伪造交付。
 5. 首份提交后立即邀请 name="verifier"、files=[] 的全新复核员，只给原始要求、产物访问条件和其本人邀请。不得提供讨论、答案或作者自评。复核员仅从中性任务包取任务，逐项独立核实 task 和 revision。后续提交仍由主控向复核员单独通知运行编号和事件序号。退回由原作者刷新任务包、修正后提交，复核员核实新版本。缺失独立复核时如实报告。
 6. 所有有效任务均有证据且当前版本通过后，主控亲自核查交付，调用 control(action="finish",text) 归档。简述交付位置、实际检查和局限。
+
+## 消息处理
+
+新建看板返回 `coordination` 且工具支持时，收到通知可在所需的 `status` 或 `packet` 上带 `includeInbox=true`。按序读完个人收件箱整页，取该页 `through`。有下一页用 `work(action="ack",through,includeInbox=true)`，最后一页可把 `ackThrough` 合到接下来的一次写入。无待写内容时用 `work(action="ack",through)`。旧板仍单独读 `inbox` 并确认。空页跳过。看板拒绝写入时确认也会回滚，投递超时后先核对结果。
+
+对同一批收件人、同一任务和类型的普通消息、交接或提问，用 `post.also` 追加至多 7 条。附带证据或文件时分开发送。按原生路由或主控中转规则，将 `events` 中的编号一次转达给各接收人。确需复查同一状态或任务包时，传上次的 `tag` 作为 `ifUnchanged`，只有收到 `unchanged=true` 才复用上次结果。无需轮询。
 
 ## 调整
 

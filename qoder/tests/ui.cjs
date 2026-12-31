@@ -6,6 +6,9 @@ let browser
  const [client,app]=await Promise.all([connect(),connect(true)])
  const {resources}=await app.rpc('resources/list')
  assert.equal(resources.length,1)
+ assert.equal(resources[0].name,manifest.displayName)
+ const {tools}=await app.rpc('tools/list')
+ assert.equal(tools.find(t=>t.name==='open_board').title,manifest.displayName)
  const {contents:[resource]}=await app.rpc('resources/read',{uri:resources[0].uri})
  assert.equal(resource._meta['qoder/ui'].preferredDisplayMode,'fullscreen')
  assert(!/src="\.\/|href="\.\/|<script src/i.test(resource.text))
@@ -75,6 +78,7 @@ let browser
  const cells=await waitFaces(frame)
  assert([2,0,5,6,7,8].every(k=>cells.includes(k)),JSON.stringify(cells))
  const snap=async name=>page.screenshot({path:path.join(out,name+'.png')})
+ assert.equal(await frame.locator('.brand span').textContent(),manifest.displayName)
  await snap('app-desktop')
  for(const view of ['members','tasks','knowledge','graph','board']){
    await frame.locator('[data-view="'+view+'"]').click()

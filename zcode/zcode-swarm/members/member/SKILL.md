@@ -1,6 +1,6 @@
 ---
 name: member
-description: "已接受一次性邀请的 Super Swarm 成员使用的交接与复核流程。"
+description: "已接受一次性邀请的 SuperSwarm 成员使用的交接与复核流程。"
 user-invocable: false
 ---
 
@@ -8,9 +8,13 @@ user-invocable: false
 
 ## 执行成员
 
-1. 直接使用 work(join) 返回的完整任务包；首次未收到完整包、后续唤醒、返工、恢复或版本变化时再读取 board(view="packet")。检查任务、revision、工作区和依赖。未领取的就绪任务可以用 work(action="claim",task) 领取。使用领取回执的 revision；仅当任务有 needs，且现有任务包和回执缺少这些依赖的最新结果时，才为本次领取补读 board(view="packet")。files 是共享工作区的约定写入范围，空列表不修改交付物；不是限制读取或执行检查的文件清单。遵守宿主权限。不要自行启动其他 Agent。
-2. 定向交接用 post(to=[成员名],kind="handoff",text)，提问用 question。事实用 fact 并附 evidence。收到通知先读 board(view="inbox")，处理后用 work(action="ack",through) 确认，再核实当前任务版本。
+1. 直接使用 work(join) 返回的完整任务包。首次未收到完整包、后续唤醒、返工、恢复或版本变化时再读取 board(view="packet")。检查任务、revision、工作区和依赖。已有分工直接执行。没有进行中或受阻的任务时，才用 work(action="claim",task,revision) 领取无主的就绪任务。使用领取回执的 revision。仅当任务有 needs，且现有任务包和回执缺少这些依赖的最新结果时，才为本次领取补读 board(view="packet")。files 是共享工作区的约定写入范围，空列表不修改交付物。可在授权范围内读取资料和执行检查。遵守宿主权限。不要自行启动其他 Agent。
+2. 定向交接用 post(to=[成员名],kind="handoff",text)，提问用 question。事实用 fact 并附 evidence。收到通知后按下方收件流程处理个人消息，再核实当前任务版本。
 3. 受阻时用 work(action="block",task,revision,text)。交付时用 work(action="submit",task,revision,text,evidence,artifacts)，evidence 至少给一项实际检查及结果。artifacts 只填工作区相对路径。退回时按最新 revision 修正并重新提交。提交不等于复核通过。
+
+执行成员加入时收到 `coordination` 且工具支持，可在需要的 `packet` 上带 `includeInbox=true`，旧版单读 `inbox` 并单独确认。按序处理整页，空页不确认。新版有下一页时用 `work(action="ack",through,includeInbox=true)` 一并获取。新版最后一页可把该页的 `through` 作为 `ackThrough` 合入下一次写入，否则单独 `work(action="ack",through)`。新板同任务、同类、同收件人的普通消息、交接和提问可用 `post.also` 追加至多 7 条，每个接收者一次转达全部 `events` 编号。没有后续工作时返回结果，避免轮询。
+
+事实、交付和复核各附 1 至 8 条可复查依据，每条最多 480 个 UTF-16 代码单元。避免把审核结论转给复核员。
 
 ## 独立复核员
 

@@ -2,13 +2,13 @@ import {readFileSync} from 'node:fs'
 import {randomBytes} from 'node:crypto'
 
 export const boardResource = {
-  uri:'ui://super-swarm/board.html',name:'Super Swarm',mimeType:'text/html;profile=mcp-app'
+  uri:'ui://super-swarm/board.html',name:'SuperSwarm',mimeType:'text/html;profile=mcp-app'
 }
 const url = {type:'string',maxLength:128,description:'Private loopback URL returned by board(view="live") in this server. Never send roleKey.'}
 const annotations = {readOnlyHint:true,destructiveHint:false,openWorldHint:false,idempotentHint:true}
 export const openTool = {
-  name:'open_board',title:'Super Swarm',annotations,
-  description:'Open the Super Swarm dashboard in ZCode and return a local browser link. Pass only the URL from board(live). Empty arguments show an isolated example.',
+  name:'open_board',title:'SuperSwarm',annotations,
+  description:'Open the SuperSwarm dashboard in ZCode and return a local browser link. Pass only the URL from board(live). Empty arguments show an isolated example.',
   inputSchema:{type:'object',properties:{url},additionalProperties:false},
   _meta:{ui:{resourceUri:boardResource.uri,surface:'board',visibility:['model','app']}}
 }

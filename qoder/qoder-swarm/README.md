@@ -1,8 +1,8 @@
-# Qoder Swarm
+# SuperSwarm
 
 在 Qoder 桌面端输入「用 Swarm 协作核对这两份清单」，或在输入框中键入 `/` 后选择 swarm。主控按任务派发 Qoder 子智能体，成员共享证据，独立复核员按任务版本验收。需要当前会话允许使用子智能体和本插件的 MCP 工具。Shell、文件检索和审批由 Qoder 原生会话管理，插件不会额外授予这些能力。
 
-在左下角「更多」或会话应用菜单中打开 **Qoder Swarm**。点击看板左上角头像切换协作。也可在参与任务的对话里请求打开本机浏览器看板。看板只读取本机记录，关闭后不影响任务。
+在左下角「更多」或会话应用菜单中打开 **SuperSwarm**。点击看板左上角头像切换协作。也可在参与任务的对话里请求打开本机浏览器看板。看板只读取本机记录，关闭后不影响任务。
 
 ## 协作
 
@@ -17,4 +17,6 @@
 
 本地数据在 Qoder 配置目录下的 `plugins/data/qoder-swarm@local/boards.sqlite`，与 Codex 的看板分开。保护看板文件和临时浏览器链接。
 
-基于 [Codex Swarm 2.1.0](https://github.com/Qiyuanqiii/super-swarm) 的本机适配，保留 MIT 许可。图标和九格表情由用户提供的角色参考及经选定的生成素材制作。
+## 来源与许可
+
+[SuperSwarm](https://github.com/Qiyuanqiii/super-swarm) 的插件代码采用 [MIT 许可](LICENSE)。图标与表情来自项目维护者提供的角色参考和生成素材。相关千问拟人设计见 [ZipZipPipe《AI娘化》第 13 张](https://www.pixiv.net/artworks/148186519)。原作者要求署名、不可商用。代码许可不涵盖角色美术及第三方商标。

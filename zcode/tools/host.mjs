@@ -2,7 +2,7 @@ import {App} from '@modelcontextprotocol/ext-apps'
 import {version} from '../zcode-swarm/.zcode-plugin/plugin.json'
 
 // The iframe uses a scoped reader. It needs no role key or network connection.
-const app = new App({name:'Super Swarm',version},{},{autoResize:false})
+const app = new App({name:'SuperSwarm',version},{},{autoResize:false})
 window.swarmApp = {
   async start(open,theme,error) {
     const apply = ({theme:mode} = {}) => { if(mode === 'light' || mode === 'dark') theme(mode) }

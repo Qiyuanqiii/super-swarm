@@ -24,9 +24,15 @@ argument-hint: "[任务 | demo | board | status | tasks | knowledge | inbox | li
 
    > 只加入 RUN_ID，调用 Swarm 的 work(id="RUN_ID",action="join",invite="INVITE",guide=true,peerTools=false)，只有确认当前工具能寻址并唤醒同级成员时才改为 peerTools=true。保管个人 roleKey，优先直接使用返回的完整任务包。不要另行建队。
 
-4. 若 Agent 异步启动，等待宿主完成通知，启动回执不算交付。普通事件直接读 inbox；需要就绪、待审、阻塞名单或里程碑状态时才读 board(view="status")，按序处理事件，只对连续已处理的最后游标做一次 work(action="ack",through)，不得跨过未处理事件。用 post 交接和记录事实，事实需 evidence。对 routes 按实际能力发送运行编号和事件序号。能直接唤醒时用 SendMessage 向对应的具名 Agent 或 agentId 发送短通知，若无法确认寻址和唤醒或原生投递失败，由主控转达；不重复唤醒已确认处理的事件。只有原线程已停止且需要替换时，才用 assign(replace=true) 重新邀请并由新 Agent 接续。看板记录本身不会启动 Agent。不得把讨论转交复核员。
-5. 第一份提交到达后立刻邀请 name="verifier"、files=[] 的全新复核员。只给原始要求、访问原始产物的条件与其专属邀请。只给中性任务包；允许在宿主已授权范围内检索、用命令独立复跑，不得修改原交付。逐项核对 task 与 revision。后续提交仍由主控向复核员单独通知运行编号和事件序号。被退回时由原作者读最新任务包、修正、重新提交，复核员检查新版本。缺失独立验证时如实报告，不可自行放行。
+4. 若 Agent 异步启动，等待宿主完成通知，启动回执不算交付。普通事件直接读 inbox。需要就绪、待审、阻塞名单或里程碑状态时才读 board(view="status")，按下方消息处理流程确认整页，不得跨过未处理事件。用 post 交接和记录事实，事实需 evidence。对 routes 按实际能力发送运行编号和事件序号。能直接唤醒时用 SendMessage 向对应的具名 Agent 或 agentId 发送短通知，若无法确认寻址和唤醒或原生投递失败，由主控转达。不重复唤醒已确认处理的事件。只有原线程已停止且需要替换时，才用 assign(replace=true) 重新邀请并由新 Agent 接续。看板记录本身不会启动 Agent。不得把讨论转交复核员。
+5. 第一份提交到达后立刻邀请 name="verifier"、files=[] 的全新复核员。只给原始要求、访问原始产物的条件与其专属邀请。只给中性任务包。允许在宿主已授权范围内检索、用命令独立复跑，不得修改原交付。逐项核对 task 与 revision。后续提交仍由主控向复核员单独通知运行编号和事件序号。被退回时由原作者读最新任务包、修正、重新提交，复核员检查新版本。缺失独立验证时如实报告，不可自行放行。
 6. 所有有效任务都有证据且当前版本通过后，主控亲自核查结果，调用 control(action="finish",text) 归档。向用户说明交付位置、实际检查及局限。
+
+## 消息处理
+
+新建看板返回 `coordination` 且工具支持时，收到通知可在所需的 `status` 或 `packet` 上带 `includeInbox=true`。按序读完个人收件箱整页，取该页 `through`。有下一页用 `work(action="ack",through,includeInbox=true)`，最后一页可把 `ackThrough` 合到接下来的一次写入。无待写内容时用 `work(action="ack",through)`。旧板仍单独读 `inbox` 并确认。空页跳过。看板拒绝写入时确认也会回滚，投递超时后先核对结果。
+
+对同一批收件人、同一任务和类型的普通消息、交接或提问，用 `post.also` 追加至多 7 条。附带证据或文件时分开发送。按原生路由或主控中转规则，将 `events` 中的编号一次转达给各接收人。确需复查同一状态或任务包时，传上次的 `tag` 作为 `ifUnchanged`，只有收到 `unchanged=true` 才复用上次结果。无需轮询。
 
 ## 调整
 

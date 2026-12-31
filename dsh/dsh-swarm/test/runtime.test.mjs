@@ -144,6 +144,7 @@ test('native spawn, submission, independent review, delivery and finish with a s
     ['swarm_board',{view:'packet'}],
     ['read',{file_path:'items.md'}],
     ['swarm_post',{kind:'fact',text:'两份清单可读',evidence:['离线测试清单'],tags:['清单']}],
+    ['swarm_post',{kind:'question',to:['coordinator'],text:'第一项',also:['第二项','第三项']}],
     ['swarm_work',{action:'submit',task:'audit',revision:1,text:'worker-only-summary',evidence:['worker-only-evidence'],artifacts:['items.md']}]
   ]
   const verifier = [
@@ -168,15 +169,23 @@ test('native spawn, submission, independent review, delivery and finish with a s
     assert.equal(r.value.joined,true)
     assert.ok(!JSON.stringify(r).includes('swi_'))
   }
+  for (const invalid of [{kind:'fact',evidence:['x'.repeat(481)]},{kind:'message',also:['x'.repeat(1201)]}]) {
+    const bad = await a.call('swarm_post',{text:'Too long',...invalid})
+    assert.equal(bad.isError,true)
+  }
   await assign('audit','只读核查 items.md')
   await until(async()=> (await snapshot()).submitted === 1,diag)
-  const delivered = ()=>requests.some(r=>r.role === 'lead' && r.history.includes('[Swarm #'))
+  const delivered = ()=>requests.some(r=>r.role === 'lead' && /\[Swarm #\d+, #\d+, #\d+\]/.test(r.history))
   await until(delivered,diag)
   assert.equal((await a.call('swarm_control',{action:'finish',text:'尚未复核'})).isError,true)
   await assign('verifier','依据原始需求检查提交文件')
   await until(async()=> (await snapshot()).verified,diag)
-  const r = await a.call('swarm_control',{action:'finish',text:'清单已复核'})
+  const page = await a.call('swarm_board',{view:'status',includeInbox:true})
+  assert.equal(page.isError,false,diag())
+  assert.deepEqual(page.value.inbox.filter(e=>e.kind==='question').map(e=>e.text),['第一项','第二项','第三项'])
+  const r = await a.call('swarm_control',{action:'finish',text:'清单已复核',ackThrough:page.value.through})
   assert.equal(r.isError,false,JSON.stringify(r))
+  assert.equal(r.value.unread,0)
   const final = await snapshot()
   assert.equal(final.state,'finished')
   assert.equal(final.reviewed,1)

@@ -894,7 +894,7 @@ function render(added) {
   $('loading').hidden=true
   $('content').hidden=false
   $('panel-toggle').disabled=false
-  document.title=data.title+' · ZCode 蜂群'
+  document.title=data.title+' · SuperSwarm'
   if($('title').textContent!==data.title) {
     $('title').textContent=data.title
     $('goal').textContent=data.goal

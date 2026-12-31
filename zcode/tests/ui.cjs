@@ -161,7 +161,7 @@ async function test(engine,browser) {
   await page.locator('#content').waitFor()
   await checkPortraits(page)
   await checkAlbum(page)
-  assert.equal(await page.title(),'核对两份清单 · ZCode 蜂群')
+  assert.equal(await page.title(),'核对两份清单 · SuperSwarm')
   await page.locator('#feed li:has([data-kind="changes"]) img[src="./no.png"]').waitFor()
   assert.equal(await page.locator('#feed img[src="./yes.png"]').count(),0)
   await finish()

@@ -7,7 +7,7 @@ const engine = createEngine()
 const app = createApp(engine)
 const serverInfo = {name:manifest.name,version:manifest.version}
 const protocols = ['2025-11-25','2025-06-18','2025-03-26','2024-11-05']
-const instructions = '仅在明确请求 /swarm 或 Super Swarm 协作时建队。查询不建队，demo 只调用 open_board({})。主控通过 ZCode Agent 私下派工，复核使用全新子代理。start 和 work(join) 各返回本人私有 roleKey，仅用于后续本人工具参数。受邀者调用 work(join,guide=true)。用 board(view="live") 取得地址，再用 open_board({url}) 打开。'
+const instructions = '仅在明确请求 /swarm 或 SuperSwarm 协作时建队。查询不建队，demo 只调用 open_board({})。主控通过 ZCode Agent 私下派工，复核使用全新子代理。start 和 work(join) 各返回本人私有 roleKey，仅用于后续本人工具参数。受邀者调用 work(join,guide=true)。用 board(view="live") 取得地址，再用 open_board({url}) 打开。'
 const modelTools = tools.map(tool => ({...tool,_meta:{ui:{visibility:['model']}}}))
 const send = object => process.stdout.write(JSON.stringify({jsonrpc:'2.0',...object}) + '\n')
 const fail = (id,code,message) => send({id,error:{code,message}})
@@ -36,7 +36,7 @@ async function rpc(line) {
       if (!resource) return fail(id,-32002,'Unknown or expired resource')
       return send({id,result:{contents:[resource]}})
     } catch {
-      return fail(id,-32603,'Could not load the Super Swarm dashboard')
+      return fail(id,-32603,'Could not load the SuperSwarm dashboard')
     }
   }
   if (method !== 'tools/call') return fail(id,-32601,'Method not found')

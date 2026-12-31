@@ -3,6 +3,7 @@ from host import Client, Path, ROOT, os, json
 from concurrent.futures import ThreadPoolExecutor
 from urllib.request import build_opener, ProxyHandler
 import argparse
+import time
 
 HOME = Path(os.environ.get("CODEX_HOME") or Path.home()/".codex").resolve()
 SOURCE = ROOT / "plugins/swarm"
@@ -42,7 +43,12 @@ def inspect(c):
     servers = c.servers(tid)
     assert len(servers)==1, c.log[-3:]
     assert set(servers[0]["tools"]) == {"start","assign","task","board","post","work","control"}
+    tools = servers[0]["tools"]
+    assert "also" in tools["post"]["inputSchema"]["properties"]
+    assert "capacity" in tools["work"]["inputSchema"]["properties"]["action"]["enum"]
     assert "runs" in call(c,tid,"board",view="list",workspace=c.cwd)
+    if args.exercise and not (HOME/"swarm/boards.sqlite").is_file():
+        raise RuntimeError("Swarm did not open the isolated database. Refusing write tests.")
     print("OK: fresh Codex app-server, installed",item["id"],item["localVersion"],"enabled, swarm + swarm:member, matching plugin & skill icons, 7 tools, live board list")
     return tid
 
@@ -105,10 +111,15 @@ def exercise_tasks(root, left, right, reviewer):
     assert started["plan"]["capacity"]==3
     def act(user,method,**kw):
         return call(*user,method,id=run,**kw)
+    assert "ackThrough" in started["coordination"]
+    now = time.time_ns() // 1_000_000
+    capacity = act(root,"work",action="capacity",remainingPct=76,sampledAt=now,resetsAt=now//1000+600)["capacity"]
+    assert capacity["runId"] == run and capacity["atLeastPct"] == 70
     for peer,role in [(left,"source"),(right,"checks")]:
         job=act(root,"assign",name=role,brief="Check "+role,memberOnly=True)
         joined=act(peer,"work",action="join",invite=job["invite"],peerTools=peer==right)
         assert joined["you"]["state"]=="idle"
+        assert joined["capacity"]==capacity
     def check_delivery():
         for kind, via in [("message","send_message"),("question","followup_task"),("handoff","followup_task")]:
             result=act(right,"post",to=["source"],kind=kind,text="Delivery check")
@@ -119,7 +130,16 @@ def exercise_tasks(root, left, right, reviewer):
     act(root,"task",action="create",task="count",brief="Check refund count")
     act(root,"task",action="create",task="amount",brief="Check sum",needs=["count"],assignee="checks")
     act(root,"task",action="create",task="merge",brief="Check final export",assignee="coordinator")
-    item=act(left,"work",action="claim",task="count")["task"]
+    batch=act(right,"post",kind="question",to=["source"],text="First",also=["Second","Third"])
+    route, = batch["routes"]
+    assert route["events"]==batch["events"] and route["via"]=="followup_task"
+    page=act(left,"board",view="packet",includeInbox=True)
+    assert [p["seq"] for p in page["inbox"][-3:]]==route["events"]
+    assert [p["text"] for p in page["inbox"][-3:]]==["First","Second","Third"]
+    assert act(left,"board",view="packet",includeInbox=True,ifUnchanged=page["tag"])["unchanged"]
+    claimed=act(left,"work",action="claim",task="count",ackThrough=page["through"])
+    assert claimed["unread"]==0
+    item=claimed["task"]
     check_delivery()  # Same peer after picking up work
     act(right,"work",action="claim",task="count",failure=True)
     fact=act(left,"post",kind="fact",task="count",text="Refund present",tags=["refund"],evidence=["record 2"])
@@ -142,6 +162,8 @@ def exercise_tasks(root, left, right, reviewer):
     packet=act(reviewer,"work",action="join",invite=invitation["invite"])
     assert not packet["allSubmitted"] and [t["id"] for t in packet["assignments"]]==["count"]
     assert "Two orders" not in json.dumps(packet)
+    assert "capacity" not in packet and "coordination" not in packet
+    act(reviewer,"board",view="capacity",failure=True)
     for view in ("status","knowledge","inbox","tasks"):
         act(reviewer,"board",view=view,failure=True)
     def judge(job,verdict="pass",failure=False):
@@ -161,7 +183,7 @@ def exercise_tasks(root, left, right, reviewer):
     judge(pending["merge"],failure=True)
     assert judge(merged)["verified"]
     act(root,"control",action="finish",text="Verified")
-    print("OK: pool claims, role-aware messaging, inbox/ack, knowledge, early independent review, coordinator rework, revision checks and final acceptance")
+    print("OK: run-scoped capacity, one route for 3 events, conditional packets, claim and ack, pool, knowledge, early blind review, rework, revisions and acceptance")
 
 
 with Client(cwd) as c:

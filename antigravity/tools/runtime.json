@@ -3,6 +3,7 @@
   "agents/swarm-worker.md",
   "demo.mjs",
   "lib/app.mjs",
+  "lib/coordination.mjs",
   "lib/dashboard.mjs",
   "lib/dispatch.mjs",
   "lib/engine.mjs",

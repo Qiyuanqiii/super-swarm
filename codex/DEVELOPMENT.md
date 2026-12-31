@@ -11,9 +11,20 @@ Swarm runs as a local Codex plugin. The runtime uses the Node.js standard librar
 | [server.mjs](plugins/swarm/server.mjs) · [tools.mjs](plugins/swarm/lib/tools.mjs) | MCP entry point and schemas for `start`, `assign`, `task`, `work`, `post`, `board` and `control` |
 | [swarm.mjs](plugins/swarm/lib/swarm.mjs) · [tasks.mjs](plugins/swarm/lib/tasks.mjs) | Membership, claims, dependencies, revisions and review |
 | [dispatch.mjs](plugins/swarm/lib/dispatch.mjs) · [signals.mjs](plugins/swarm/lib/signals.mjs) | Native tool selection, inboxes, acknowledgements and shared findings |
+| [coordination.mjs](plugins/swarm/lib/coordination.mjs) · [capacity.mjs](plugins/swarm/lib/capacity.mjs) | Common inbox and batch behavior, plus the Codex scheduling estimate |
+| [Host helpers](plugins/swarm/skills/swarm/references/coordination.md) · [local counter](plugins/swarm/skills/swarm/scripts/task-counts.py) | Optional Codex host calls and a read-only report for a selected run |
 | [store.mjs](plugins/swarm/lib/store.mjs) · [dashboard.mjs](plugins/swarm/lib/dashboard.mjs) · [UI](plugins/swarm/ui) | SQLite transactions and the on-demand local dashboard |
 
 A worker writes a directed `post` with `kind=question` or `kind=handoff` for an action request. The response tells the sender which native tool to call. The worker then invokes the native tool named in `routes[].via`. For ordinary information use `kind=message`. The recipient reads its inbox and acknowledges processed events. Only the coordinator can finish a run.
+
+## Efficient delivery
+
+Use the new fields only when the tool schema and the board's start or join reply advertise them. Existing boards have no coordination marker and retain the previous behavior. No SQLite migration is required.
+
+- Add up to seven ordinary notes of the same kind, task and recipients with `post.also`. Deliver the returned event numbers once per route. Keep evidence, artifact references and corrections in separate posts.
+- Use `includeInbox` on a needed packet or status read. After processing a complete nonempty page, pass its `through` as `ackThrough` on the next write. Both changes commit together. For another page use `work(action=ack, through, includeInbox=true)`.
+- Pass the previous `tag` as `ifUnchanged` only when rechecking the same view, options, run and role. Acknowledgements or time-based changes may affect the reply without changing the event count.
+- In Codex, only the coordinator can publish the optional scheduling estimate. Always use a fresh host read for critical decisions and explicit monitoring. See the [host helpers](plugins/swarm/skills/swarm/references/coordination.md) for limits, turn status handling and the local counter.
 
 ## Tests
 
@@ -26,6 +37,8 @@ npx --no-install playwright install chromium
 npm run test:ui
 ```
 
+From this directory, `node --test ../tests/coordination.test.mjs` exercises all six clients. It compares two ways of delivering the same twelve messages through independent approval and checks the number of board calls and notification routes. These are scripted operations. Results depend on how often a real conversation can group work. Run `python -B tests/test_task_counts.py` with Python 3.10+ to check the optional counter against a temporary history.
+
 To use an existing Chromium-based browser, set `TEST_BROWSER` to its executable and skip the browser download. The browser tests create synthetic teams in memory and write screenshots under `.check/`. CI checks the packaged art, rebuilds it and runs both browser suites on Windows.
 
 ### Installed client
@@ -36,6 +49,7 @@ For write tests, use **a separate PowerShell window** so the temporary Codex hom
 
 ```powershell
 $env:CODEX_HOME = Join-Path $PWD '.check\test-home'
+$env:CODEX_SQLITE_HOME = $env:CODEX_HOME
 New-Item -ItemType Directory -Force -Path $env:CODEX_HOME | Out-Null
 .\install.ps1
 python -B -X utf8 tests/client.py --exercise

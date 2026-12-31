@@ -7,7 +7,9 @@ const get=f=>fs.readFileSync(path.join(root,f),'utf8')
 const manifest=JSON.parse(get('.qoder-plugin/plugin.json'))
 assert.equal(manifest.name,'qoder-swarm')
 assert.equal(manifest.version,require('../package.json').version)
-for(const field of ['logo','skills','mcpServers']) assert(fs.existsSync(path.resolve(root,manifest[field])))
+assert.equal(manifest.displayName,'SuperSwarm')
+assert(fs.existsSync(path.join(root,'assets/logo.png')))
+for(const field of ['skills','mcpServers']) assert(fs.existsSync(path.resolve(root,manifest[field])))
 for(const name of ['skills/swarm','members/member']){
  const header=get(name+'/SKILL.md').match(/^---\r?\n([\s\S]+?)\r?\n---\r?\n/)[1]
  assert.ok(header.includes('name: '+path.basename(name)))

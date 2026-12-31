@@ -105,7 +105,7 @@ function main() {
   const active = installed()
   if (!active?.enabled || active.version!==manifest.version || active.skillCount!==1 ||
       active.commandRootCount!==1 || !active.mcpServerNames?.includes('plugin:super-swarm:team') ||
-      active.diagnostics?.length) throw Error('ZCode did not report the expected active Super Swarm components')
+      active.diagnostics?.length) throw Error('ZCode did not report the expected active SuperSwarm components')
   for (const rel of runtime) {
     if (rel==='marketplace.json') continue
     const cache = path.join(active.rootPath,rel.slice('zcode-swarm/'.length))

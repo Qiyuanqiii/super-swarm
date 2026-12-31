@@ -50,6 +50,7 @@ function stdio(client,root,dir) {
       assert.equal(serverInfo.version,manifest.version)
       send({method:'notifications/initialized'})
     },
+    async definitions() { return (await rpc('tools/list',{})).tools },
     async call(name,args,actor) {
       const _meta = client === 'codex' ? {threadId:actor}
         : client === 'qoder' ? {'com.qoder/turnContext':{sessionId:actor}} : undefined
@@ -78,7 +79,7 @@ export function clientRoot(client) {
   return dist ? resolve(dist,bundle) : resolve(import.meta.dirname,'..',source)
 }
 
-export async function fixture(t,client) {
+export async function fixture(t,client,observe) {
   const root = clientRoot(client)
   const metadata = client === 'dsh' ? 'package.json'
     : client === 'antigravity' ? 'plugin.json' : '.'+client+'-plugin/plugin.json'
@@ -93,14 +94,19 @@ export async function fixture(t,client) {
   if (client === 'dsh') {
     // DSH loads the package directly and has no MCP handshake.
     assert.equal(manifest.name,'@local/dsh-swarm')
-    const {createEngine} = await import(pathToFileURL(join(root,'lib/engine.mjs')))
+    const {createEngine,tools} = await import(pathToFileURL(join(root,'lib/engine.mjs')))
     engine = createEngine({filename:':memory:'})
+    engine.definitions = () => tools
   } else {
     engine = stdio(client,root,workspace)
     await engine.initialize(manifest)
   }
 
-  const call = (name,args,actor) => engine.call(name,args,actor)
+  const call = async (name,args,actor) => {
+    const response = await engine.call(name,args,actor)
+    observe?.(name,response)
+    return response
+  }
   const list = actor => call('board',{view:'list',workspace},actor)
   async function start(actor = 'owner') {
     const {id,roleKey} = await call('start',{workspace,title:actor,goal:'Check task delivery'},actor)
@@ -115,5 +121,5 @@ export async function fixture(t,client) {
     }
     return {id,owner,control,add,list:() => owner('board',{view:'list',workspace})}
   }
-  return {start,list,recent:engine.recent}
+  return {start,list,recent:engine.recent,definitions:engine.definitions}
 }

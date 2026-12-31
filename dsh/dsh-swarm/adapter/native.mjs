@@ -94,7 +94,8 @@ export function nativeTeam(ctx, engine, sync) {
       try {
         check(target,'成员未加入')
         const note = member === 'verifier' ? '请读取最新 packet 并独立复核。' : '请查看 swarm_board 的 inbox 和当前任务。'
-        await ctx.subagents.sendMessage(sender,target,[{type:'text',text:'[Swarm #' + result.seq + '] ' + note}],{signal})
+        const events = member === 'verifier' ? result.seq : result.events?.join(', #') ?? result.seq
+        await ctx.subagents.sendMessage(sender,target,[{type:'text',text:'[Swarm #' + events + '] ' + note}],{signal})
         sent.push(member)
       } catch (error) {
         signal.throwIfAborted()

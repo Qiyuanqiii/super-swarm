@@ -15,7 +15,7 @@ def under(prefix, paths):
 
 # Exact inventories also prevent ZIP traversal, ambiguous paths and extra files.
 BOARD = {"ui/index.html", "ui/ui.js", "ui/style.css"} | under("lib/", {
-    "dashboard.mjs", "dispatch.mjs", "planning.mjs", "signals.mjs", "store.mjs",
+    "coordination.mjs", "dashboard.mjs", "dispatch.mjs", "planning.mjs", "signals.mjs", "store.mjs",
     "swarm.mjs", "tasks.mjs", "tools.mjs", "validation.mjs"})
 MCP = BOARD | {"server.mjs", "members/member/SKILL.md"}
 SKILL = "skills/swarm/SKILL.md"
@@ -34,7 +34,8 @@ CLAUDE_CATALOG = ".claude-plugin/marketplace.json"
 PACKAGES = {
     "codex-swarm-windows.zip": (
         "codex-swarm/", "plugins/swarm/", ".codex-plugin/plugin.json", "swarm",
-        MCP | {SKILL, ".mcp.json", "bridge.mjs", "prompts/swarm.md", "skills/swarm/agents/openai.yaml",
+        MCP | {SKILL, "lib/capacity.mjs", "skills/swarm/references/coordination.md",
+               "skills/swarm/scripts/task-counts.py", ".mcp.json", "bridge.mjs", "prompts/swarm.md", "skills/swarm/agents/openai.yaml",
                "skills/swarm/references/existing-thread.md", "skills/swarm/assets/composer.png",
                "skills/swarm/assets/logo.png", "skills/swarm/assets/swarm.png"},
         {CATALOG, "install.ps1", "INSTALL.md", "LICENSE"}),

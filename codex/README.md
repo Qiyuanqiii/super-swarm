@@ -30,7 +30,7 @@ Swarm 把这些交接记录在项目的本地看板里。你可以点进任一�
 
 1. 解压 [Windows 安装包](https://github.com/Qiyuanqiii/super-swarm/releases/latest/download/codex-swarm-windows.zip)，在包含 `install.ps1` 的目录打开 PowerShell。也可以在克隆的仓库根目录操作。
 2. 执行 `.\install.ps1`。插件已包含运行所需的文件，无需安装 npm 依赖或另配 API 密钥。
-3. 重新打开 Codex，发送 `$swarm` 加任务，也可以用 `@Swarm` 选择技能。用 v2.2.0 安装包时，还可在空输入框键入 `/swarm`，选中 `prompts:swarm` 再补上任务。下面是一条可直接发送的请求。
+3. 重新打开 Codex，发送 `$swarm` 加任务，也可以用 `@Swarm` 选择技能。用 v2.3.0 安装包时，还可在空输入框键入 `/swarm`，选中 `prompts:swarm` 再补上任务。下面是一条可直接发送的请求。
 
 ```text
 请用 $swarm 协作，只读检查当前项目。让一名成员从 README 整理启动步骤，

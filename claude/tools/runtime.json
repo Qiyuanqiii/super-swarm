@@ -7,6 +7,7 @@
   "claude-swarm/agents/verifier.md",
   "claude-swarm/agents/worker.md",
   "claude-swarm/demo.mjs",
+  "claude-swarm/lib/coordination.mjs",
   "claude-swarm/lib/dashboard.mjs",
   "claude-swarm/lib/dispatch.mjs",
   "claude-swarm/lib/engine.mjs",

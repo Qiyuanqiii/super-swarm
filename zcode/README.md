@@ -1,4 +1,4 @@
-# Super Swarm · ZCode
+# SuperSwarm · ZCode
 
 [English](README.en.md) · [浅色看板](preview/board.png) · [深色看板](preview/board-dark.png) · [关系图](preview/graph.png)
 
@@ -16,7 +16,7 @@
 
 脚本在 Windows 注册表和常见安装目录里定位 ZCode，调用它自带的 `resources\glm\zcode.cjs` 校验、注册本地插件市场并安装到当前用户。无需给 ZCode 添加额外的全局 MCP 服务。找不到客户端时，可运行 `.\install.ps1 -ZCodeRoot 'D:\ZCode'`，把路径换成实际安装目录。
 
-在 ZCode 新会话里选 **Super Swarm 蜂群** 面板即可预览内存示例。这个入口不调用模型，也不读取你的项目。还可以在本目录运行 `node .\zcode-swarm\demo.mjs`，打开终端输出的本机链接，按 Ctrl+C 关闭。
+在 ZCode 新会话里选 **SuperSwarm** 面板即可预览内存示例。这个入口不调用模型，也不读取你的项目。还可以在本目录运行 `node .\zcode-swarm\demo.mjs`，打开终端输出的本机链接，按 Ctrl+C 关闭。
 
 ## 使用
 
@@ -58,3 +58,5 @@ npm run test:ui
 测试覆盖多进程领取任务、版本复核、只读资源、安装器和两种看板。安装器单元测试使用模拟注册表，内嵌页测试使用沙箱中的 MCP Apps 宿主模拟。可设置 `TEST_BROWSER` 指向本机 Chrome，设置 `ZCODE_SWARM_ROOT` 指向已安装的插件目录检查实际文件。
 
 本版表情按用户提供的 GLM 立绘重绘，造型参考 [AI 萌化百科的 GLM Q 版三视图](https://github.com/SelinLee/ai-moe-atlas/blob/a3b0e05ddfb54d91961ee7f3c8ad57578a5332e1/public/generated/super-chibi-v1/glm/turnaround-v1.png)。[代码许可证](zcode-swarm/LICENSE) · [第三方许可](zcode-swarm/THIRD_PARTY_NOTICES.txt)
+
+GLM 狐娘原设与立绘来自 [ZipZipPipe](https://space.bilibili.com/4168597) 发布的 [B 站图集第 3 张](https://www.bilibili.com/opus/1233069202138464289)和 [Pixiv《AI娘化》第 7 张](https://www.pixiv.net/artworks/148186519)。本插件的头像与表情为重绘版本。原作者要求使用时署名、不可商用。MIT 许可仅适用于插件代码，角色图不随代码重新授权。

@@ -25,4 +25,4 @@ if (-not $ZCodeRoot) {
 if (-not $ZCodeRoot) { throw 'ZCode Desktop not found. Supply -ZCodeRoot with its installation directory.' }
 $cli = (Resolve-Path -LiteralPath (Join-Path $ZCodeRoot 'resources\glm\zcode.cjs')).Path
 & $node (Join-Path $PSScriptRoot 'tools\install.mjs') $Action $cli
-if ($LASTEXITCODE -ne 0) { throw "Super Swarm $Action failed (exit $LASTEXITCODE)." }
+if ($LASTEXITCODE -ne 0) { throw "SuperSwarm $Action failed (exit $LASTEXITCODE)." }

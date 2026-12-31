@@ -20,7 +20,7 @@ class PackageTests(unittest.TestCase):
         cls.original = Path(temp.name) / "release"
         # Include local edits before commit. Release builds still use git archive.
         paths = subprocess.check_output(
-            ["git", "ls-files", "-z", "--", *package.PATHS], cwd=package.ROOT)
+            ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", *package.PATHS], cwd=package.ROOT)
         files = {p: (package.ROOT / p).read_bytes() for p in paths.decode().split("\0") if p}
         package.write_packages(files, cls.original)
 
@@ -60,6 +60,14 @@ class PackageTests(unittest.TestCase):
             self.assertTrue((self.output / path).is_file(), path)
         with self.assertRaisesRegex(ValueError, "must be empty"):
             verify(self.release, extract_to=self.output)
+
+    def test_missing_coordination(self):
+        self.rewrite("qoder-swarm.zip", "lib/coordination.mjs", None)
+        self.reject("missing .*lib/coordination.mjs")
+
+    def test_missing_task_counter(self):
+        self.rewrite("codex-swarm-windows.zip", "codex-swarm/plugins/swarm/skills/swarm/scripts/task-counts.py", None)
+        self.reject("missing .*scripts/task-counts.py")
 
     def test_missing_prompt(self):
         self.rewrite("codex-swarm-windows.zip", "codex-swarm/plugins/swarm/prompts/swarm.md", None)

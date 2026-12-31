@@ -2,6 +2,7 @@ import {createHash, randomBytes} from 'node:crypto'
 import {check, member, scope, text, values, workspace} from './validation.mjs'
 import {identity, planTeam} from './planning.mjs'
 import {routeResult} from './dispatch.mjs'
+import {batchRoutes, coordinationHint, decorate, validateOptions} from './coordination.mjs'
 import {acknowledge, knowledgeForBoard, recordSignals, signalSummary, signalView} from './signals.mjs'
 import {
   active, claim, createTask, done, editTask, getTask, loadTasks, owned, owners,
@@ -221,6 +222,7 @@ function post(b, a, log) {
   check(['message','question','fact','lead','hypothesis','decision','handoff','failure','reference'].includes(kind), 'Unknown post kind')
   const refs = kind === 'fact' || a.evidence !== undefined ? evidence(a.evidence) : []
   log(kind, [...to], text(a.text, 'text'), refs.length ? {evidence:refs} : {})
+  for (const note of a.also ?? []) log(kind, [...to], text(note,'text'))
   return {notify:[...to]}
 }
 
@@ -237,6 +239,7 @@ export class Swarm {
     return this.store.transaction(name !== 'board', () => {
       const now = this.clock()
       if (name === 'board' && a.view === 'list') {
+        validateOptions(null,name,a)
         const list = this.store.find(workspace(a.workspace)).map(b => ({
           id:b.id, title:b.title, state:b.state, updated:b.updated, you:known(b,actor) || null
         }))
@@ -249,22 +252,24 @@ export class Swarm {
         const prev = this.store.find(root,true).find(run => known(run,actor) || (session && run.session === session))
         check(!prev, 'Already on an open board ' + prev?.id + '. Inspect or resume it instead.')
         b = {id:'sw_' + randomBytes(8).toString('hex'), title:text(a.title, 'title', 90), goal:text(a.goal,'goal',2000),
-          workspace:root, session, owner:actor, participants:[actor], state:'running', created:now, updated:now,
+          workspace:root, session, coordination:{version:1}, owner:actor, participants:[actor], state:'running', created:now, updated:now,
           progress:now, round:0, passed:null, seq:0, members:[],tasks:[],plan:planTeam(a)}
       } else b = load(this.store,a.id)
       let sender = known(b,actor)
       const joining = name === 'work' && a.action === 'join'
       check(joining || sender, '此角色不属于当前看板。请核对看板 ID 和角色密钥。')
+      validateOptions(b,name,a)
+      const render = (output,view) => decorate(b,sender,a,this.store,output,view)
       if (name === 'board') {
         const view = a.view || 'brief'
-        if (view === 'packet') return packet(b,sender)
+        if (view === 'packet') return render(packet(b,sender),view)
         checkBoardAccess(b,sender)
         const base = {...status(b,now),you:sender,...signalSummary(b,sender)}
         if (view === 'status') {
           delete base.checkpoint
-          return {...base,ready:queue(b),reviewable:pending(b).map(t => t.id),
+          return render({...base,ready:queue(b),reviewable:pending(b).map(t => t.id),
             blocked:tasks(b).filter(t => t.state === 'blocked').map(t => t.id),
-            invited:workers(b).filter(m => m.state === 'invited').map(m => m.name)}
+            invited:workers(b).filter(m => m.state === 'invited').map(m => m.name)},view)
         }
         if (view === 'inbox' || view === 'knowledge') return {...base,...signalView(b,sender,a,this.store)}
         if (view === 'tasks') {
@@ -282,11 +287,15 @@ export class Swarm {
       }
       check(current(b), 'Board is closed')
       check(b.state === 'running' || (name === 'control' && ['resume','stop'].includes(a.action)), 'Paused. Resume before writing.')
+      if (a.ackThrough !== undefined) {
+        checkBoardAccess(b,sender)
+        acknowledge(b,sender,a.ackThrough,this.store)
+      }
       if (name === 'work' && a.action === 'ack') {
         checkBoardAccess(b,sender)
         const result = acknowledge(b,sender,a.through,this.store)
         this.store.save(b,[])
-        return {id:b.id,seq:b.seq,round:b.round,state:b.state,...result,...signalSummary(b,sender)}
+        return render({id:b.id,seq:b.seq,round:b.round,state:b.state,...result,...signalSummary(b,sender)})
       }
       b.updated = now
       const entries = []
@@ -318,7 +327,11 @@ export class Swarm {
       recordSignals(b,entries,a)
       this.store.save(b,entries)
       const summary = sender === 'verifier' && !verified(b) ? {} : signalSummary(b,sender)
-      return routeResult(b,sender,name,a,{id:b.id,seq:b.seq,round:b.round,state:b.state,...result,...summary})
+      const reply = routeResult(b,sender,name,a,{id:b.id,seq:b.seq,round:b.round,state:b.state,...result,...summary})
+      if (b.coordination?.version === 1 && (name === 'start' || joining) && sender !== 'verifier')
+        reply.coordination = coordinationHint
+      if (a.also) batchRoutes(reply,entries)
+      return render(reply)
     })
   }
 

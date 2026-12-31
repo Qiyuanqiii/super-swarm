@@ -34,6 +34,7 @@ export function routeResult(b,sender,name,a,result) {
   }
   if(!routes.length) return post ? {...result,delivery:'Recorded on the board.'} : result
   const delivery=relay?'Return these handoffs to the coordinator for delivery.':
+    a.also?'Use each route.via once per recipient with the run ID and all events. Skip status checks.':
     'Call the native tool in each route.via directly with the run ID and event number. Skip status checks.'
   return {...result,routes,delivery}
 }

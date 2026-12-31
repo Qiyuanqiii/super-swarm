@@ -32,7 +32,7 @@ You need **Windows**, PowerShell 5.1 or later, Node.js 24 or later, and a Codex 
 
 1. Extract the [Windows package](https://github.com/Qiyuanqiii/super-swarm/releases/latest/download/codex-swarm-windows.zip) and open PowerShell in the folder containing `install.ps1`. You can also use the root of a cloned repository.
 2. Run `.\install.ps1`. The package includes the built assets. There is no runtime npm install or separate model API key.
-3. Reopen Codex. Send `$swarm` followed by a task or select `@Swarm`. With the v2.2.0 installer, you can also type `/swarm` in an empty composer and choose `prompts:swarm`. Try the request below.
+3. Reopen Codex. Send `$swarm` followed by a task or select `@Swarm`. With the v2.3.0 installer, you can also type `/swarm` in an empty composer and choose `prompts:swarm`. Try the request below.
 
 ```text
 Use $swarm to check this repository without editing it. Have one agent read

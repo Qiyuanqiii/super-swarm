@@ -4,14 +4,16 @@
     {
       "name": "super-swarm",
       "source": "./zcode-swarm",
-      "version": "2.2.0",
-      "description": "Coordinate ZCode agents with a local Super Swarm board, revision tracking and independent review.",
-      "displayName": "Super Swarm",
+      "version": "2.3.0",
+      "description": "Coordinate ZCode agents on a local board, require independent review and reopen dependent tasks when upstream work changes.",
+      "displayName": "SuperSwarm",
       "displayName_i18n": {
-        "zh-CN": "Super Swarm 蜂群"
+        "en": "SuperSwarm",
+        "zh-CN": "SuperSwarm"
       },
       "description_i18n": {
-        "zh-CN": "用 ZCode 子代理分工、交接和独立复核。在小狐狸的本地看板中查看进度、依赖和回放。"
+        "en": "Coordinate ZCode agents on a local board, require independent review and reopen dependent tasks when upstream work changes.",
+        "zh-CN": "用 ZCode 子智能体并行分工，在本地看板独立复核交付。上游返工时，自动重开受影响的下游任务。"
       },
       "category": "developer-tools"
     }

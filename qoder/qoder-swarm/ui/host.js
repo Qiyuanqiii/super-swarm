@@ -98,7 +98,7 @@ window.swarmHost = (() => {
           const image=button.querySelector('img').cloneNode()
           image.width=image.height=96
           const empty=el('div','first-run')
-          empty.append(image,el('strong','','Qoder Swarm'),el('p','','在对话中输入「用 Swarm 协作」并描述任务。'))
+          empty.append(image,el('strong','','SuperSwarm'),el('p','','在对话中输入「用 Swarm 协作」并描述任务。'))
           list.append(empty)
           poll=setTimeout(()=>{if(!disposed && hub.open) show(true)},6000)
           return

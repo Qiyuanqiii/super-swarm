@@ -11,26 +11,26 @@
 
 <p align="center">Split work between native agents, hand off evidence and review each revision on a local board.</p>
 
-<p align="center"><a href="README.md">简体中文</a> · <a href="CHANGELOG.en.md">v2.2.0 notes</a> · <a href="https://github.com/Qiyuanqiii/super-swarm/releases/latest">Latest release</a> · <a href="LICENSE">MIT</a></p>
+<p align="center"><a href="README.md">简体中文</a> · <a href="CHANGELOG.en.md">v2.3.0 notes</a> · <a href="https://github.com/Qiyuanqiii/super-swarm/releases/latest">Latest release</a> · <a href="LICENSE">MIT</a></p>
 
 ## Choose your client
 
-Choose a version on [Releases](https://github.com/Qiyuanqiii/super-swarm/releases) and check its **Assets**. The table lists the v2.2.0 package names. Earlier releases may cover fewer clients. To use the current source, follow the [build instructions](#from-source).
+Choose a version on [Releases](https://github.com/Qiyuanqiii/super-swarm/releases) and check its **Assets**. The table lists the v2.3.0 package names. Earlier releases may cover fewer clients. To use the current source, follow the [build instructions](#from-source).
 
 | Client | ZIP file | Installation | Open the board |
 | --- | --- | --- | --- |
 | [Codex](codex/README.en.md) | `codex-swarm-windows.zip` | Extract the ZIP and run `.\install.ps1` in PowerShell | `$swarm board` |
-| [Qoder Desktop](qoder/README.en.md) | `qoder-swarm.zip` | Under Extensions → Plugins → Add plugin → Import plugin, select the ZIP | More → Qoder Swarm |
+| [Qoder Desktop](qoder/README.en.md) | `qoder-swarm.zip` | Under Extensions → Plugins → Add plugin → Import plugin, select the ZIP | More → SuperSwarm |
 | [DeepSeek Harness Desktop](dsh/README.en.md) | `dsh-swarm-windows.zip` | Quit DSH and run `.\install.ps1` in the extracted `dsh-swarm/` folder | Click **Swarm** or type `/swarm board` |
 | [Claude Code](claude/README.en.md) | `claude-swarm-windows.zip` | Run `.\install.ps1` in the outer extracted folder | `/swarm board` |
 | [Antigravity](antigravity/README.en.md) | `antigravity-swarm.zip` | Extract into `~/.gemini/config/plugins/super-swarm/` so `plugin.json` is directly inside | `/super-swarm board` |
-| [ZCode](zcode/README.en.md) | `zcode-swarm-windows.zip` | Run `.\install.ps1` in the outer extracted folder | Choose **Super Swarm** or type `/swarm board` |
+| [ZCode](zcode/README.en.md) | `zcode-swarm-windows.zip` | Run `.\install.ps1` in the outer extracted folder | Choose **SuperSwarm** or type `/swarm board` |
 
 All plugins require **Node.js 24+** and native subagents. The DSH installer uses the bundled desktop runtime when available. Each client keeps its own local history and uses its own model allowance. The board is currently in Chinese.
 
 ## Try it
 
-In Codex, use `$swarm` followed by the task. With v2.2.0, you can also type `/swarm` and select `prompts:swarm` if available. Use `$swarm` if you have a personal prompt with that name or the v2.1.2 release ZIP, which lacks the desktop prompt. In Qoder, select `/swarm`. In DSH, Claude Code or ZCode, type `/swarm` followed by your task. If another Claude Code command uses the same name, use `/super-swarm:swarm`. In Antigravity, use `/super-swarm` to keep the built-in `/swarm` available. Try this task in a code repository.
+In Codex, use `$swarm` followed by the task. With v2.3.0, you can also type `/swarm` and select `prompts:swarm` if available. Use `$swarm` if you have a personal prompt with that name or the v2.1.2 release ZIP, which lacks the desktop prompt. In Qoder, select `/swarm`. In DSH, Claude Code or ZCode, type `/swarm` followed by your task. If another Claude Code command uses the same name, use `/super-swarm:swarm`. In Antigravity, use `/super-swarm` to keep the built-in `/swarm` available. Try this task in a code repository.
 
 > Check the setup instructions without changing files. Have one member list the README steps and another identify dependencies in the build scripts. Ask a reviewer to read the source files independently and report discrepancies with line numbers.
 

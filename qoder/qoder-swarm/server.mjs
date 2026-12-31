@@ -9,7 +9,7 @@ import {appTools, appResource, readApp, readView} from './lib/app.mjs'
 
 let team, dashboard, offersApps = false
 const {version} = manifest
-const instructions = '明确要求 Swarm 协作、蜂群协作或 /swarm 时使用 swarm 技能，按需调用 Qoder 原生子智能体。查询和讨论插件时不要建队。start 和 work(join) 各返回私有 roleKey，后续仅在自己的工具参数中使用。成员用 work(join,guide=true) 接受邀请。'
+const instructions = '明确要求 SuperSwarm 协作、Swarm 协作、蜂群协作或 /swarm 时使用 swarm 技能，按需调用 Qoder 原生子智能体。查询和讨论插件时不要建队。start 和 work(join) 各返回私有 roleKey，后续仅在自己的工具参数中使用。成员用 work(join,guide=true) 接受邀请。'
 const send = object => process.stdout.write(JSON.stringify({jsonrpc:'2.0',...object}) + '\n')
 const fail = (id,code,message) => send({id,error:{code,message}})
 const payload = (inline, isError = false) => ({content:[{type:'text', text:JSON.stringify(inline)}], isError})

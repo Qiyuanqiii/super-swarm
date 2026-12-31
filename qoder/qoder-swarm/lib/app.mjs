@@ -6,10 +6,10 @@ const file = name => readFileSync(new URL('../'+name,import.meta.url))
 const asPNG = name => 'data:image/png;base64,'+file('assets/'+name+'.png').toString('base64')
 const entry = asPNG('entry')
 check(entry.length <= 65536,'App icon too large')
-export const appResource = {uri:'ui://qoder-swarm/board.html',name:'协作看板',mimeType:'text/html;profile=mcp-app'}
+export const appResource = {uri:'ui://qoder-swarm/board.html',name:manifest.displayName,mimeType:'text/html;profile=mcp-app'}
 const readOnly = {readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false}
 export const appTools = [
-  {name:'open_board',title:'协作看板',description:'打开本机 Qoder Swarm 看板。',annotations:readOnly,
+  {name:'open_board',title:manifest.displayName,description:'打开本机 SuperSwarm 看板。',annotations:readOnly,
    icons:[{src:entry,mimeType:'image/png',sizes:['96x96']}],
    inputSchema:{type:'object',properties:{},additionalProperties:false},
    _meta:{ui:{resourceUri:appResource.uri,visibility:['app']},'qoder/ui':{entrypoints:[{type:'global'},{type:'thread'}]}}},

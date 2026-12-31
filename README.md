@@ -11,26 +11,26 @@
 
 <p align="center">让原生子智能体分工、交接和独立复核，在一张本地看板上跟进结果。</p>
 
-<p align="center"><a href="README.en.md">English</a> · <a href="CHANGELOG.md">v2.2.0 更新说明</a> · <a href="https://github.com/Qiyuanqiii/super-swarm/releases/latest">最新版本</a> · <a href="LICENSE">MIT</a></p>
+<p align="center"><a href="README.en.md">English</a> · <a href="CHANGELOG.md">v2.3.0 更新说明</a> · <a href="https://github.com/Qiyuanqiii/super-swarm/releases/latest">最新版本</a> · <a href="LICENSE">MIT</a></p>
 
 ## 选择客户端
 
-在 [Releases](https://github.com/Qiyuanqiii/super-swarm/releases) 里选版本，按下表的 v2.2.0 文件名查找附件。旧版可能只提供部分客户端。也可以直接[从源码使用](#从源码使用)。
+在 [Releases](https://github.com/Qiyuanqiii/super-swarm/releases) 里选版本，按下表的 v2.3.0 文件名查找附件。旧版可能只提供部分客户端。也可以直接[从源码使用](#从源码使用)。
 
 | 客户端 | 安装包 | 安装 | 查看进度 |
 | --- | --- | --- | --- |
 | [Codex](codex/) | `codex-swarm-windows.zip` | 解压后在 PowerShell 运行 `.\install.ps1` | `$swarm board` |
-| [Qoder 桌面版](qoder/) | `qoder-swarm.zip` | 在「扩展 → 插件 → 添加插件 → 导入插件」选择 ZIP | 「更多 → Qoder Swarm」 |
+| [Qoder 桌面版](qoder/) | `qoder-swarm.zip` | 在「扩展 → 插件 → 添加插件 → 导入插件」选择 ZIP | 「更多 → SuperSwarm」 |
 | [DeepSeek Harness 桌面版](dsh/) | `dsh-swarm-windows.zip` | 退出 DSH，在解压后的 `dsh-swarm/` 中运行 `.\install.ps1` | 点击 **Swarm** 头像或输入 `/swarm board` |
 | [Claude Code](claude/) | `claude-swarm-windows.zip` | 在解压后的外层目录运行 `.\install.ps1` | `/swarm board` |
 | [Antigravity](antigravity/) | `antigravity-swarm.zip` | 解压至 `~/.gemini/config/plugins/super-swarm/`，确保该目录直接包含 `plugin.json` | `/super-swarm board` |
-| [ZCode](zcode/) | `zcode-swarm-windows.zip` | 在解压后的外层目录运行 `.\install.ps1` | 选择 **Super Swarm 蜂群** 或输入 `/swarm board` |
+| [ZCode](zcode/) | `zcode-swarm-windows.zip` | 在解压后的外层目录运行 `.\install.ps1` | 选择 **SuperSwarm** 或输入 `/swarm board` |
 
 各版本都需要 **Node.js 24+** 和原生子智能体支持。DSH 安装器优先使用桌面端自带的运行时。各客户端独立保存任务和消息，使用各自的模型额度。
 
 ## 试一次协作
 
-在 Codex 里直接发送 `$swarm` 加任务即可。v2.2.0 也可输入 `/swarm`，选择 `prompts:swarm`。使用 v2.1.2 发布包或保留了同名个人提示词时，请用 `$swarm`。在 Qoder 中选择 `/swarm`。在 DSH、Claude Code 或 ZCode 中输入 `/swarm` 加任务。若 Claude Code 中有同名命令，可用全名 `/super-swarm:swarm`。Antigravity 使用 `/super-swarm`，保留自带的 `/swarm`。打开一个代码仓库，试试下面这项任务。
+在 Codex 里直接发送 `$swarm` 加任务即可。v2.3.0 也可输入 `/swarm`，选择 `prompts:swarm`。使用 v2.1.2 发布包或保留了同名个人提示词时，请用 `$swarm`。在 Qoder 中选择 `/swarm`。在 DSH、Claude Code 或 ZCode 中输入 `/swarm` 加任务。若 Claude Code 中有同名命令，可用全名 `/super-swarm:swarm`。Antigravity 使用 `/super-swarm`，保留自带的 `/swarm`。打开一个代码仓库，试试下面这项任务。
 
 > 只读核对项目的启动说明。请一位成员整理 README 的安装步骤，另一位从构建脚本找出实际依赖。让复核员直接查原文件，列出不一致的地方并标明行号。
 

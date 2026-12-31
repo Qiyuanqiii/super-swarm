@@ -1,5 +1,5 @@
 ---
-description: "用 Super Swarm 分工、交接和独立复核，或查看小狐狸的协作看板。"
+description: "用 SuperSwarm 分工、交接和独立复核，或查看小狐狸的协作看板。"
 argument-hint: "任务 | demo | board | status | list | help"
 skills: super-swarm:swarm
 ---

@@ -46,6 +46,11 @@ if(action==='marketplace' && sub==='list') {
     $promptFile = Join-Path $testRoot 'prompts\swarm.md'
     $receipt = Join-Path $testRoot 'skills\swarm\.swarm-prompt.sha256'
     & $installer
+    foreach ($file in 'skills\swarm\references\coordination.md', 'skills\swarm\scripts\task-counts.py',
+                      'local-marketplaces\swarm-local\plugins\swarm\lib\coordination.mjs',
+                      'local-marketplaces\swarm-local\plugins\swarm\lib\capacity.mjs') {
+        if (!(Test-Path -LiteralPath (Join-Path $testRoot $file) -PathType Leaf)) { throw "Missing installed file $file" }
+    }
     if ((Get-FileHash -LiteralPath $promptFile).Hash -ne $expected) { throw 'Fresh install did not register the prompt' }
     Set-Content -LiteralPath $promptFile -Value 'Previous managed template' -Encoding ascii
     Set-Content -LiteralPath $receipt -Value (Get-FileHash -LiteralPath $promptFile).Hash -Encoding ascii

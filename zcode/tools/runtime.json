@@ -6,6 +6,7 @@
   "zcode-swarm/commands/swarm.md",
   "zcode-swarm/demo.mjs",
   "zcode-swarm/lib/app.mjs",
+  "zcode-swarm/lib/coordination.mjs",
   "zcode-swarm/lib/dashboard.mjs",
   "zcode-swarm/lib/dispatch.mjs",
   "zcode-swarm/lib/engine.mjs",

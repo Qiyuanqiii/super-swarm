@@ -1,15 +1,15 @@
 ---
 name: swarm
-description: "Use for an explicit /swarm command or a request to coordinate ZCode subagents using Super Swarm, including its local dashboard. Do not intercept product questions, quoted examples or opt-outs."
+description: "Use for an explicit /swarm command or a request to coordinate ZCode subagents using SuperSwarm, including its local dashboard. Do not intercept product questions, quoted examples or opt-outs."
 ---
 
-# Super Swarm · ZCode
+# SuperSwarm · ZCode
 
 当前会话负责分工、处理例外和验收。遵守用户范围、项目规则、权限和已有工作。只使用当前宿主提供的原生子代理和本插件的工具，保留现有模型与审批设置。
 
 ## 命令
 
-- 只在用户明确提出 Super Swarm 协作时建队。无参数时承接本轮明确的任务，没有任务就等本会话的下一条请求。help 说明用法，off 取消等待。
+- 只在用户明确提出 SuperSwarm 协作时建队。无参数时承接本轮明确的任务，没有任务就等本会话的下一条请求。help 说明用法，off 取消等待。
 - 在工具列表中找到本插件 team 服务（若延迟加载，请先搜索本插件的工具），工具前缀为 `mcp__plugin_super-swarm_team__`。以下用工具短名。不可用时提示检查插件的 MCP 状态或重新加载，尊重用户禁用和权限拒绝。不可通过终端读库或绕过审批。
 - demo 只调用一次 `open_board({})`，返回可点击的本机示例链接。示例完全隔离，不读取项目、创建实际任务或派出成员。
 - 查询不建队。list 调用 board(view="list",workspace=项目绝对路径)。status、brief、tasks、knowledge、inbox 查询同名 view，knowledge 可带 q。board 先调用 board(view="live")，再用返回的 url 调用 open_board({url})，同时向用户提供可点击的本机链接。支持 MCP Apps 的客户端会显示内嵌看板。review 只对已提交的当前版本安排独立复核。
@@ -23,9 +23,15 @@ description: "Use for an explicit /swarm command or a request to coordinate ZCod
 
    > 仅加入 RUN_ID。用 mcp__plugin_super-swarm_team__work(id="RUN_ID",action="join",invite="INVITE",guide=true,peerTools=false)，只有确认当前工具能寻址并唤醒同级成员时才改为 peerTools=true。保管个人 roleKey，优先直接使用返回的完整任务包。不要另行建队。
 
-4. 启动回执不代表交付。普通通知直接读 inbox；需就绪、待审、阻塞名单或里程碑状态时再读 board(view="status")，按序处理事件，只对连续已处理的最后游标做一次 work(action="ack",through)，不得跨过未处理事件。用 post 交接，事实附 evidence。根据 routes 用 `SendMessage` 向对应的 agent ID 发送运行编号和事件序号（to 为 Agent 返回的本地 ID，message 只含编号），唤醒空闲线程。via=coordinator 或不能确认寻址和唤醒、原生投递失败时由主控转达；看板记录不算送达。若对方已确认处理，则不重复唤醒。如果原线程已终止，核实停止后用 assign(replace=true) 换新邀请。看板记录不会自动启动子代理。若宿主无法给成员本插件工具，说明受限环节，不要代为加入或伪造交付。
+4. 启动回执不代表交付。普通通知直接读 inbox。需就绪、待审、阻塞名单或里程碑状态时再读 board(view="status")，按下方消息处理流程确认整页，不得跨过未处理事件。用 post 交接，事实附 evidence。根据 routes 用 `SendMessage` 向对应的 agent ID 发送运行编号和事件序号（to 为 Agent 返回的本地 ID，message 只含编号），唤醒空闲线程。via=coordinator 或不能确认寻址和唤醒、原生投递失败时由主控转达。看板记录不算送达。若对方已确认处理，则不重复唤醒。如果原线程已终止，核实停止后用 assign(replace=true) 换新邀请。看板记录不会自动启动子代理。若宿主无法给成员本插件工具，说明受限环节，不要代为加入或伪造交付。
 5. 首份提交后立即邀请 name="verifier"、files=[] 的全新复核员，只给原始要求、产物访问条件和其本人邀请。不得提供讨论、答案或作者自评。复核员仅从中性任务包取任务，逐项独立核实 task 和 revision。后续提交仍由主控向复核员单独通知运行编号和事件序号。退回由原作者刷新任务包、修正后提交，复核员核实新版本。缺失独立复核时如实报告。
 6. 所有有效任务均有证据且当前版本通过后，主控亲自核查交付，调用 control(action="finish",text) 归档。简述交付位置、实际检查和局限。
+
+## 消息处理
+
+新建看板返回 `coordination` 且工具支持时，收到通知可在所需的 `status` 或 `packet` 上带 `includeInbox=true`。按序读完个人收件箱整页，取该页 `through`。有下一页用 `work(action="ack",through,includeInbox=true)`，最后一页可把 `ackThrough` 合到接下来的一次写入。无待写内容时用 `work(action="ack",through)`。旧板仍单独读 `inbox` 并确认。空页跳过。看板拒绝写入时确认也会回滚，投递超时后先核对结果。
+
+对同一批收件人、同一任务和类型的普通消息、交接或提问，用 `post.also` 追加至多 7 条。附带证据或文件时分开发送。按原生路由或主控中转规则，将 `events` 中的编号一次转达给各接收人。确需复查同一状态或任务包时，传上次的 `tag` 作为 `ifUnchanged`，只有收到 `unchanged=true` 才复用上次结果。无需轮询。
 
 ## 调整
 

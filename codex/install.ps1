@@ -43,7 +43,8 @@ if (!$Uninstall) {
     & node --disable-warning=ExperimentalWarning -e "const v=+process.versions.node.split('.')[0]; if (v<24) process.exit(1); require('node:sqlite')"
     if ($LASTEXITCODE -ne 0) { throw 'Install Node.js 24+ with node:sqlite before installing Swarm.' }
     foreach ($file in @('server.mjs','bridge.mjs','.mcp.json','.codex-plugin\plugin.json','skills\swarm\SKILL.md','members\member\SKILL.md','prompts\swarm.md',
-        'lib\dashboard.mjs','lib\dispatch.mjs','lib\planning.mjs','lib\signals.mjs','lib\store.mjs','lib\swarm.mjs','lib\tasks.mjs',
+        'lib\capacity.mjs','lib\coordination.mjs','lib\dashboard.mjs','lib\dispatch.mjs','lib\planning.mjs','lib\signals.mjs','lib\store.mjs','lib\swarm.mjs','lib\tasks.mjs',
+        'skills\swarm\references\coordination.md','skills\swarm\scripts\task-counts.py',
         'lib\tools.mjs','lib\validation.mjs','ui\index.html','ui\ui.js','ui\style.css',
         'skills\swarm\assets\swarm.png','skills\swarm\assets\composer.png','skills\swarm\assets\logo.png')) {
         if (!(Test-Path -LiteralPath (Join-Path $source $file) -PathType Leaf)) { throw "Missing plugin file: $file" }

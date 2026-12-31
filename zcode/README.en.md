@@ -1,4 +1,4 @@
-# Super Swarm for ZCode
+# SuperSwarm for ZCode
 
 [简体中文](README.md) · [Light board](preview/board.png) · [Dark board](preview/board-dark.png) · [Handoff graph](preview/graph.png)
 
@@ -16,7 +16,7 @@ Install Node.js 24 or newer on PATH and use a ZCode Desktop build that supports 
 
 The installer locates ZCode through the registry or common installation folders. It uses the bundled `resources\glm\zcode.cjs` to validate the package, register the local marketplace and install the plugin for the current user. No global MCP configuration is needed. If discovery fails, pass your installation directory with `.\install.ps1 -ZCodeRoot 'D:\ZCode'`.
 
-Open **Super Swarm** from a new ZCode session to try an in-memory example. Opening the sidebar directly uses no model and reads no project files. For a local browser preview, run `node .\zcode-swarm\demo.mjs` from this folder and follow the printed link. Press Ctrl+C to stop.
+Open **SuperSwarm** from a new ZCode session to try an in-memory example. Opening the sidebar directly uses no model and reads no project files. For a local browser preview, run `node .\zcode-swarm\demo.mjs` from this folder and follow the printed link. Press Ctrl+C to stop.
 
 ## Work with agents
 
@@ -58,3 +58,5 @@ npm run test:ui
 Tests cover concurrent claims, review revisions, read-only resources, installation and both board surfaces. Installer tests simulate the CLI registry. Embedded tests use a sandboxed MCP Apps host fixture. Set `TEST_BROWSER` to a local Chrome executable or `ZCODE_SWARM_ROOT` to the installed plugin directory to test those files.
 
 The stickers were redrawn from the supplied GLM character design, with [AI Moe Atlas's GLM chibi turnaround](https://github.com/SelinLee/ai-moe-atlas/blob/a3b0e05ddfb54d91961ee7f3c8ad57578a5332e1/public/generated/super-chibi-v1/glm/turnaround-v1.png) as a visual reference. [Code license](zcode-swarm/LICENSE) · [Third-party licenses](zcode-swarm/THIRD_PARTY_NOTICES.txt)
+
+GLM fox character design and illustration by [ZipZipPipe](https://space.bilibili.com/4168597), [Bilibili, image 3](https://www.bilibili.com/opus/1233069202138464289) and [Pixiv, image 7](https://www.pixiv.net/artworks/148186519). The plugin portraits and stickers are redraws. The original artist requires attribution and non-commercial use. The MIT code license does not relicense the artwork.

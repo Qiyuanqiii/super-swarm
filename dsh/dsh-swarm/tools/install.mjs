@@ -64,7 +64,7 @@ export function configure(action, dshHome, payload = source) {
     const pkg = json(join(payload,'package.json'))
     ensure(pkg.name === packageName,'插件包身份不匹配。')
     const hashes = files(payload,['package.json','host.mjs','client.js','LICENSE','adapter','lib','ui'])
-    for (const item of ['adapter/runtime.mjs','lib/engine.mjs','ui/index.html','ui/ui.js','ui/style.css','ui/portraits.png','ui/yes.jpg','ui/no.jpg']) {
+    for (const item of ['adapter/runtime.mjs','lib/engine.mjs','lib/coordination.mjs','ui/index.html','ui/ui.js','ui/style.css','ui/portraits.png','ui/yes.jpg','ui/no.jpg']) {
       ensure(hashes[item],'安装文件缺失 ' + item)
     }
     if (enabled && JSON.stringify(hashes) === JSON.stringify(prior.files)) return {...info,changed:false}

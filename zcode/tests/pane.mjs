@@ -1,5 +1,5 @@
 // Emulate only the host-side MCP Apps handshake. The frame uses the bundled
-// SDK, the packaged HTML and the real Super Swarm stdio process.
+// SDK, the packaged HTML and the real SuperSwarm stdio process.
 import assert from 'node:assert/strict'
 import {mkdtempSync,realpathSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
